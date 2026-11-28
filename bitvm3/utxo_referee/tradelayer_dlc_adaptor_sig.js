@@ -470,7 +470,7 @@ function deriveOracleNonce(oracleSecret, nonceSecret, eventId, outcomeHex) {
 
 function normalizeDlcOracleAnnouncement(input, requireSignature) {
   const raw = snapshotOwnDataArguments(input, [
-    'kind', 'eventId', 'px', 'rx', 'outcomeMessages', 'signature'
+    'kind', 'eventId', 'px', 'rx', 'outcomeMessages', 'signature', 'nonceProof'
   ], 'DLC oracle announcement');
   if (raw.kind !== 'tradelayer_dlc_oracle_announcement_v1') {
     throw new Error('invalid DLC oracle announcement');
@@ -493,13 +493,17 @@ function normalizeDlcOracleAnnouncement(input, requireSignature) {
   if (requireSignature && (typeof raw.signature !== 'string' || !/^[0-9a-fA-F]{128}$/.test(raw.signature))) {
     throw new Error('invalid DLC oracle announcement signature');
   }
+  if (requireSignature && (typeof raw.nonceProof !== 'string' || !/^[0-9a-fA-F]{128}$/.test(raw.nonceProof))) {
+    throw new Error('invalid DLC oracle announcement nonce proof');
+  }
   return Object.freeze({
     kind: raw.kind,
     eventId,
     px: raw.px.toLowerCase(),
     rx: raw.rx.toLowerCase(),
     outcomeMessages: Object.freeze(outcomes),
-    ...(raw.signature === undefined ? {} : { signature: raw.signature.toLowerCase() })
+    ...(raw.signature === undefined ? {} : { signature: raw.signature.toLowerCase() }),
+    ...(raw.nonceProof === undefined ? {} : { nonceProof: raw.nonceProof.toLowerCase() })
   });
 }
 
@@ -518,11 +522,25 @@ function oracleAnnouncementDigest(announcement) {
   return oracleAnnouncementDigestNormalized(normalizeDlcOracleAnnouncement(announcement, false));
 }
 
+// Proof of possession of the nonce: a BIP340 signature under the nonce point
+// R over the announcement digest. A threshold adaptor point is the sum of the
+// subset's outcome points R_i + e_i*P_i. Without this proof an oracle that
+// announces last can choose R = r*G - O_other(m) and alone know the discrete
+// log of the sum for the outcome m.
+function oracleNonceProofDigest(announcementDigest) {
+  return taggedHash('TradeLayer/dlc/oracle/nonce-proof/v1', announcementDigest);
+}
+
 function verifyNormalizedDlcOracleAnnouncement(announcement) {
+  const digest = oracleAnnouncementDigestNormalized(announcement);
   return schnorrVerify(
     Buffer.from(announcement.px, 'hex'),
-    oracleAnnouncementDigestNormalized(announcement),
+    digest,
     Buffer.from(announcement.signature, 'hex')
+  ) && schnorrVerify(
+    Buffer.from(announcement.rx, 'hex'),
+    oracleNonceProofDigest(digest),
+    Buffer.from(announcement.nonceProof, 'hex')
   );
 }
 
@@ -556,10 +574,13 @@ function buildDlcOracle(oracleSecret, nonceSecret, options = {}) {
     rx: bytes32(Rpoint.x).toString('hex'),
     outcomeMessages: Object.freeze(outcomes.hex)
   };
-  const signature = schnorrSign(x0, oracleAnnouncementDigest(unsignedAnnouncement));
+  const announcementDigest = oracleAnnouncementDigest(unsignedAnnouncement);
+  const signature = schnorrSign(x0, announcementDigest);
+  const nonceProof = schnorrSign(k0, oracleNonceProofDigest(announcementDigest));
   const announcement = Object.freeze({
     ...unsignedAnnouncement,
-    signature: signature.toString('hex')
+    signature: signature.toString('hex'),
+    nonceProof: nonceProof.toString('hex')
   });
   oracleStates.set(announcement, {
     x,
@@ -569,6 +590,15 @@ function buildDlcOracle(oracleSecret, nonceSecret, options = {}) {
     attestation: null
   });
   return announcement;
+}
+
+// An attestation is a BIP340 signature by the oracle key with the announced
+// nonce. It signs a tagged form of the outcome message, never the raw 32
+// bytes, so an attestation cannot double as a signature over some other
+// protocol's digest and an application signature cannot double as an
+// attestation.
+function attestedOutcomeMessage(outcomeMsg32) {
+  return taggedHash('TradeLayer/dlc/oracle/attested-outcome/v1', outcomeMsg32);
 }
 
 function dlcOutcomePoint(announcement, outcomeMsg32) {
@@ -581,7 +611,7 @@ function dlcOutcomePoint(announcement, outcomeMsg32) {
   }
   const px = parseHexInteger(announcement.px, 32, P, 'announcement.px');
   const rx = parseHexInteger(announcement.rx, 32, P, 'announcement.rx');
-  const e = challenge(rx, px, outcomeMsg32);
+  const e = challenge(rx, px, attestedOutcomeMessage(outcomeMsg32));
   return pointAdd(liftX(rx), pointMul(liftX(px), e));
 }
 
@@ -597,10 +627,11 @@ function dlcAttest(oracle, outcomeMsg32) {
   if (state.attestation !== null) return state.attestation;
   const px = parseHexInteger(oracle.px, 32, P, 'oracle.px');
   const rx = parseHexInteger(oracle.rx, 32, P, 'oracle.rx');
-  const e = challenge(rx, px, outcomeMsg32);
+  const signedMessage = attestedOutcomeMessage(outcomeMsg32);
+  const e = challenge(rx, px, signedMessage);
   const attestation = mod(state.k + e * state.x, N);
   const signature = Buffer.concat([Buffer.from(oracle.rx, 'hex'), bytes32(attestation)]);
-  if (!schnorrVerify(Buffer.from(oracle.px, 'hex'), outcomeMsg32, signature)) {
+  if (!schnorrVerify(Buffer.from(oracle.px, 'hex'), signedMessage, signature)) {
     throw new Error('oracle produced an invalid attestation');
   }
   state.attestedMessage = outcomeHex;
@@ -617,7 +648,7 @@ function verifyDlcAttestation(announcement, outcomeMsg32, attestationScalar) {
     const scalar = requireScalar(attestationScalar, 'attestationScalar');
     return schnorrVerify(
       Buffer.from(announcement.px, 'hex'),
-      outcomeMsg32,
+      attestedOutcomeMessage(outcomeMsg32),
       Buffer.concat([Buffer.from(announcement.rx, 'hex'), bytes32(scalar)])
     );
   } catch (_error) {
@@ -732,7 +763,7 @@ function restoreDlcOracleSignerState(announcementInput, sealedState, wrappingKey
     const challengeScalar = challenge(
       parseHexInteger(announcement.rx, 32, P, 'announcement.rx'),
       parseHexInteger(announcement.px, 32, P, 'announcement.px'),
-      Buffer.from(payload.attestedMessage, 'hex')
+      attestedOutcomeMessage(Buffer.from(payload.attestedMessage, 'hex'))
     );
     if (mod(k + challengeScalar * x, N) !== attestation) {
       throw new Error('sealed attestation does not match signer scalars');
@@ -767,6 +798,9 @@ module.exports = {
   adaptorComplete,
   adaptorExtract,
   buildDlcOracle,
+  oracleAnnouncementDigest,
+  oracleNonceProofDigest,
+  attestedOutcomeMessage,
   verifyDlcOracleAnnouncement,
   dlcOutcomePoint,
   dlcAttest,

@@ -82,7 +82,8 @@ function normalizeOracleAnnouncements(announcements) {
       px: announcement.px.toLowerCase(),
       rx: announcement.rx.toLowerCase(),
       outcomeMessages: announcement.outcomeMessages.map((outcome) => outcome.toLowerCase()),
-      signature: announcement.signature.toLowerCase()
+      signature: announcement.signature.toLowerCase(),
+      nonceProof: announcement.nonceProof.toLowerCase()
     };
   }).sort((left, right) => left.px.localeCompare(right.px));
   if (new Set(normalized.map((announcement) => announcement.px)).size !== normalized.length) {

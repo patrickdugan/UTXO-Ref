@@ -4,7 +4,8 @@
 
 const crypto = require('crypto');
 const {
-  N, G, pointMul, pointAdd,
+  N, G, pointMul, pointAdd, pointNegate,
+  oracleAnnouncementDigest, oracleNonceProofDigest, attestedOutcomeMessage,
   xOnlyPubkey, schnorrSign, schnorrVerify,
   adaptorSign, adaptorVerify, adaptorComplete, adaptorExtract,
   buildDlcOracle, verifyDlcOracleAnnouncement,
@@ -136,6 +137,49 @@ test('oracle announcement authentication rejects event and nonce substitution', 
   assert(verifyDlcOracleAnnouncement(oracle), 'original announcement must verify');
   assert(!verifyDlcOracleAnnouncement({ ...oracle, eventId: 'substituted-event' }), 'event substitution must fail');
   assert(!verifyDlcOracleAnnouncement({ ...oracle, rx: '01'.repeat(32) }), 'nonce substitution must fail');
+});
+
+test('an announcement needs a proof of possession of its nonce', () => {
+  const msg = crypto.createHash('sha256').update('nonce-proof-outcome').digest();
+  const options = { eventId: 'nonce-proof-event', outcomeMessages: [msg] };
+  const honest = buildDlcOracle(randScalar(), randScalar(), options);
+  const { nonceProof, ...withoutProof } = honest;
+  assert(!verifyDlcOracleAnnouncement(withoutProof), 'an announcement without a nonce proof must fail');
+  assert(!verifyDlcOracleAnnouncement({ ...honest, nonceProof: honest.signature }),
+    'the oracle-key signature is not a nonce proof');
+
+  // Rogue nonce R = r*G - O_honest(msg): the two-oracle sum for msg would be
+  // r*G + e*P, whose discrete log the rogue oracle alone knows.
+  const rogueSecret = randScalar();
+  const target = dlcOutcomePoint(honest, msg);
+  let r = randScalar();
+  let noncePoint;
+  for (;; r = (r % (N - 1n)) + 1n) {
+    noncePoint = pointAdd(pointMul(G, r), pointNegate(target));
+    if (noncePoint.y % 2n === 0n) break;
+  }
+  const unsigned = {
+    kind: honest.kind, eventId: honest.eventId, px: xOnlyPubkey(rogueSecret).toString('hex'),
+    rx: bytes32(noncePoint.x).toString('hex'), outcomeMessages: honest.outcomeMessages
+  };
+  const digest = oracleAnnouncementDigest(unsigned);
+  const signature = schnorrSign(rogueSecret, digest).toString('hex');
+  for (const proofSecret of [rogueSecret, r]) {
+    const rogue = { ...unsigned, signature, nonceProof: schnorrSign(proofSecret, oracleNonceProofDigest(digest)).toString('hex') };
+    assert(!verifyDlcOracleAnnouncement(rogue), 'a rogue nonce must not verify');
+    let refused = false;
+    try { dlcOutcomePoint(rogue, msg); } catch (_error) { refused = true; }
+    assert(refused, 'a rogue announcement must not yield an outcome point');
+  }
+});
+
+test('an attestation signs the tagged outcome, never the raw 32-byte message', () => {
+  const msg = crypto.createHash('sha256').update('tagged-outcome').digest();
+  const oracle = buildDlcOracle(randScalar(), randScalar(), { eventId: 'tagged-outcome-event', outcomeMessages: [msg] });
+  const signature = Buffer.concat([Buffer.from(oracle.rx, 'hex'), bytes32(dlcAttest(oracle, msg))]);
+  const key = Buffer.from(oracle.px, 'hex');
+  assert(schnorrVerify(key, attestedOutcomeMessage(msg), signature), 'attestation must verify over the tagged outcome');
+  assert(!schnorrVerify(key, msg, signature), 'attestation must not be a signature over the raw message');
 });
 
 test('end-to-end DLC: only the attested outcome CET signature completes', () => {

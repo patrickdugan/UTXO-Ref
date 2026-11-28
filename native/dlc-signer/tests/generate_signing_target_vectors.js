@@ -94,6 +94,38 @@ invalidCase('forged oracle announcement', 'does not verify', (context) => {
   const announcement = context.oracleAnnouncements[0];
   announcement.signature = `${announcement.signature.slice(0, -1)}${announcement.signature.endsWith('0') ? '1' : '0'}`;
 });
+invalidCase('oracle announcement without a nonce proof', 'wrong schema', (context) => {
+  delete context.oracleAnnouncements[0].nonceProof;
+});
+invalidCase('oracle announcement with an altered nonce proof', 'nonce proof does not verify', (context) => {
+  const announcement = context.oracleAnnouncements[0];
+  announcement.nonceProof = `${announcement.nonceProof.slice(0, -1)}${announcement.nonceProof.endsWith('0') ? '1' : '0'}`;
+});
+invalidCase('rogue nonce chosen from another oracle outcome point', 'nonce proof does not verify', (context) => {
+  // The last oracle replaces its nonce with r*G - O_other(m). Its announcement
+  // signature is valid; it cannot sign under the nonce point.
+  const rogueSecret = scalar('oracle:2');
+  const roguePx = dlc.xOnlyPubkey(rogueSecret).toString('hex');
+  const rogueIndex = context.oracleAnnouncements.findIndex((announcement) => announcement.px === roguePx);
+  const other = context.oracleAnnouncements[(rogueIndex + 1) % context.oracleAnnouncements.length];
+  const outcome = Buffer.from(other.outcomeMessages[0], 'hex');
+  const otherPoint = dlc.dlcOutcomePoint(other, outcome);
+  let noncePoint;
+  for (let r = 1000n; ; r++) {
+    noncePoint = dlc.pointAdd(dlc.pointMul(dlc.G, r), dlc.pointNegate(otherPoint));
+    if (noncePoint.y % 2n === 0n) break;
+  }
+  const unsigned = { ...context.oracleAnnouncements[rogueIndex], rx: dlc.bytes32(noncePoint.x).toString('hex') };
+  delete unsigned.signature;
+  delete unsigned.nonceProof;
+  const digest = dlc.oracleAnnouncementDigest(unsigned);
+  context.oracleAnnouncements[rogueIndex] = {
+    ...unsigned,
+    signature: dlc.schnorrSign(rogueSecret, digest, sha256('vector:rogue-aux')).toString('hex'),
+    // The best the rogue oracle can do: a proof under a key it does control.
+    nonceProof: dlc.schnorrSign(rogueSecret, dlc.oracleNonceProofDigest(digest), sha256('vector:rogue-aux')).toString('hex')
+  };
+});
 invalidCase('CET outcome not committed by the oracles', 'not committed by the oracle announcement', (context) => {
   namedCet(context).outcomeMessage = sha256('vector:uncommitted-outcome').toString('hex');
   redigestCets(context);

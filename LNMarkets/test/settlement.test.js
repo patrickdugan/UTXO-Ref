@@ -11,7 +11,8 @@ const {
   finalizeRecoveryPackage, verifyRecoveryPackage, completeSettlement, getRefundTransaction
 } = require('../src/settlement');
 const {
-  xOnlyPubkey, buildDlcOracle, dlcAttest, bytes32
+  xOnlyPubkey, buildDlcOracle, dlcAttest, bytes32, dlcOutcomePoint, schnorrSign,
+  oracleAnnouncementDigest, oracleNonceProofDigest, G, N, pointMul, pointAdd, pointNegate
 } = require('../../bitvm3/utxo_referee/tradelayer_dlc_adaptor_sig');
 const {
   parseCanonicalUnsignedTransaction, parseCanonicalSignedTaprootTransaction
@@ -270,4 +271,36 @@ test('deserialization rejects executable getters before reading them', () => {
   });
   assert.throws(() => verifyRecoveryPackage(forged, { expectedPlanId, expectedRecoveryDigest }), /enumerable data property/);
   assert.equal(invoked, false);
+});
+
+test('a pinned oracle cannot announce a nonce built from another oracle outcome point', () => {
+  // Oracle 303 announces last with R = r*G - O_202(m). With that nonce the
+  // {202, 303} adaptor point for m would be r*G + e*P_303, which 303 could
+  // complete without any attestation from 202.
+  const rogueSecret = ORACLE_SECRETS[2];
+  const honest = oracleStates.slice(0, 2);
+  const wanted = Buffer.from(plan.outcomes[2].outcomeMessage, 'hex');
+  const target = dlcOutcomePoint(honest[1], wanted);
+  let r = 1000n;
+  let noncePoint;
+  for (;; r++) {
+    noncePoint = pointAdd(pointMul(G, r), pointNegate(target));
+    if (noncePoint.y % 2n === 0n) break;
+  }
+  const unsigned = {
+    kind: honest[0].kind, eventId: plan.terms.oracleEventId, px: pubkey(rogueSecret),
+    rx: bytes32(noncePoint.x).toString('hex'), outcomeMessages: plan.outcomes.map((row) => row.outcomeMessage)
+  };
+  const digest = oracleAnnouncementDigest(unsigned);
+  const signature = schnorrSign(rogueSecret, digest).toString('hex');
+  const fundingOutpoint = { txid: 'a1'.repeat(32), vout: 1 };
+  assert.ok(r < N);
+  for (const proofSecret of [rogueSecret, r]) {
+    const rogue = { ...unsigned, signature, nonceProof: schnorrSign(proofSecret, oracleNonceProofDigest(digest)).toString('hex') };
+    assert.throws(() => buildSettlementPackage({ plan, oracleAnnouncements: [...honest, rogue], fundingOutpoint }),
+      /oracle announcement|validly signed/i);
+  }
+  const { nonceProof, ...legacy } = oracleStates[2];
+  assert.throws(() => buildSettlementPackage({ plan, oracleAnnouncements: [...honest, legacy], fundingOutpoint }),
+    /oracle announcement|validly signed/i);
 });

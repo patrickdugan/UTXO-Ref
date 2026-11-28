@@ -40,21 +40,21 @@ injective), it stays a hypothesis of the theorem and is listed in its section.
 ## 1. Native signer boundary — `formal/UTXORefFormal/Signer.lean`
 
 Model of `verify_request` (native/dlc-signer/src/main.rs:787), the order of `run` (main.rs:1055,
-steps at :1096–1131), `derive_signing_target` (native/dlc-signer/src/signing_target.rs:497),
-`verify_signing_target` (signing_target.rs:642), `dlc_funding_output` (:246),
+steps at :1096–1131), `derive_signing_target` (native/dlc-signer/src/signing_target.rs:511),
+`verify_signing_target` (signing_target.rs:656), `dlc_funding_output` (:246),
 `verified_announcement` (:437), `outcome_point` (:483) and the oracle-subset loop (:608–621).
 
 | Lean theorem | Statement | Code |
 | --- | --- | --- |
-| `Signer.emitted_presignature_targets_committed_cet` | Every presignature `run` emits is on the BIP341 CET-leaf script-path sighash of a CET in the committed CET set that hashes to its txid and spends the committed funding outpoint of the re-derived two-party output, for the funding value; the signer is a funding party and pinned by the policy; the adaptor point is the sum of the outcome points of the CET's oracle subset; the validator-signed payload names that sighash, CET, CET-set digest, funding digest, announcement digest and adaptor point; its stage is `COUNTERPARTY_SIGNATURES_VERIFIED`; a pinned validator key verifies it; the authorization was consumed before signing. | main.rs:787–933, :1096–1131; signing_target.rs:497–676 |
+| `Signer.emitted_presignature_targets_committed_cet` | Every presignature `run` emits is on the BIP341 CET-leaf script-path sighash of a CET in the committed CET set that hashes to its txid and spends the committed funding outpoint of the re-derived two-party output, for the funding value; the signer is a funding party and pinned by the policy; the adaptor point is the sum of the outcome points of the CET's oracle subset; the validator-signed payload names that sighash, CET, CET-set digest, funding digest, announcement digest and adaptor point; its stage is `COUNTERPARTY_SIGNATURES_VERIFIED`; a pinned validator key verifies it; the authorization was consumed before signing. | main.rs:787–933, :1096–1131; signing_target.rs:511–690 |
 | `Signer.emitted_presignature_validator_signed` | Under Ed25519 unforgeability, the holder of a pinned validator key signed the exact payload bytes, which decode to a payload naming the emitted message and adaptor point. | main.rs:892–911 |
-| `Signer.bare_sighash_refused` | A request without a signing context never verifies: a bare sighash is never signed. | main.rs:920–923, signing_target.rs:646 |
-| `Signer.cet_outside_committed_set_refused` | A named CET absent from the committed set is never a signing target. | signing_target.rs:560–566 |
-| `Signer.cet_not_spending_funding_refused` | A named CET that does not spend the committed funding outpoint is never a signing target. | signing_target.rs:567–573 |
-| `Signer.non_party_signer_refused` | A signer that is not one of the two funding keys is refused. | signing_target.rs:647–650 |
-| `Signer.target_funding_is_two_party_nums` | The funding output of every target has two ascending distinct valid party keys, neither the NUMS internal key, and a refund delay in 1..65535; its scriptPubKey is the one the model derives from them, never the one the request names. | signing_target.rs:246–279, :521–547 |
-| `Signer.committed_cet_set_unique` | Under digest binding, two targets accepted under one signed `cetSetDigest` come from the same CET set. | signing_target.rs:511–514 |
-| `Signer.adaptor_oracles_signed_announcements` | Under BIP340 unforgeability, every announcement whose outcome point enters the adaptor point was signed by its oracle over its event, nonce and full outcome list; the subset has at least two oracles and commits to the CET's outcome. | signing_target.rs:437–481, :603–621 |
+| `Signer.bare_sighash_refused` | A request without a signing context never verifies: a bare sighash is never signed. | main.rs:920–923, signing_target.rs:660 |
+| `Signer.cet_outside_committed_set_refused` | A named CET absent from the committed set is never a signing target. | signing_target.rs:574–580 |
+| `Signer.cet_not_spending_funding_refused` | A named CET that does not spend the committed funding outpoint is never a signing target. | signing_target.rs:581–587 |
+| `Signer.non_party_signer_refused` | A signer that is not one of the two funding keys is refused. | signing_target.rs:661–664 |
+| `Signer.target_funding_is_two_party_nums` | The funding output of every target has two ascending distinct valid party keys, neither the NUMS internal key, and a refund delay in 1..65535; its scriptPubKey is the one the model derives from them, never the one the request names. | signing_target.rs:246–279, :535–561 |
+| `Signer.committed_cet_set_unique` | Under digest binding, two targets accepted under one signed `cetSetDigest` come from the same CET set. | signing_target.rs:525–528 |
+| `Signer.adaptor_oracles_signed_announcements` | Under BIP340 unforgeability, every announcement whose outcome point enters the adaptor point was signed by its oracle over its event, nonce and full outcome list, and carries a BIP340 signature under its nonce point over the same digest (proof of possession of the nonce); the subset has at least two oracles and commits to the CET's outcome. | signing_target.rs:437–492, :617–635 |
 | `UTXORefAxioms.deployed_emitted_presignature_validator_signed`, `deployed_committed_cet_set_unique`, `deployed_adaptor_oracles_signed_announcements` | The three theorems above with the two axioms; the CET-set corollary takes the canonical-JSON encoder's injectivity as a hypothesis. | as above |
 
 Supporting lemmas: `dlcFundingOutput_spec`, `verifiedAnnouncement_spec`, `subsetPoint_spec`,
@@ -89,7 +89,7 @@ at commit `5883e03`. `adaptor.js` below means `bitvm3/utxo_referee/tradelayer_dl
 ### Hypotheses (definitions, not axioms)
 
 * `DlogUnique C`: `s ↦ s·G` is injective. This is an algebraic fact about the prime-order group. It is used only for the "only if" directions of (d) and for the corollary. It is not a computational assumption.
-* `OracleSecrecy C Knows attested anns subset`: for every outcome `o` the oracles did not attest, no party knows `Σ s_i` for any list of valid BIP340 attestation scalars of the CET's oracle subset. It is instantiated by coordinator axiom 1 (EUF-CMA of BIP340): take one honest oracle `h` in the subset; a party knowing `Σ s_i` and the `s_j` of the other oracles (a reduction that generated their keys knows them) holds `s_h`, the `s` component of a BIP340 signature by `h` on `o`; `h` attests at most one outcome per announced nonce (`adaptor.js:585-592`, `dlcAttest` refuses a conflicting outcome), so that signature is a forgery. The hypothesis is false when every oracle in the subset colludes with the party.
+* `OracleSecrecy C Knows attested anns subset`: for every outcome `o` the oracles did not attest, no party knows `Σ s_i` for any list of valid BIP340 attestation scalars of the CET's oracle subset. It is instantiated by coordinator axiom 1 (EUF-CMA of BIP340): take one honest oracle `h` in the subset; a party knowing `Σ s_i` and the `s_j` of the other oracles holds `s_h`, the `s` component of a BIP340 signature by `h` on the tagged form of `o`. The other `s_j` are available to a reduction because every announcement carries a signature under its own nonce point (`nonceProof`), from which the nonce secret is extracted, and the reduction generated the other oracle keys. Without that proof an oracle announcing last can set `R = r·G − O_h(o)` and know `Σ s_i` for `o` with no `s_h` at all (finding F7); `h` attests at most one outcome per announced nonce (`adaptor.js:618-627`, `dlcAttest` refuses a conflicting outcome), so that signature is a forgery. The hypothesis is false when every oracle in the subset colludes with the party.
 
 ### Theorems
 
@@ -106,8 +106,8 @@ at commit `5883e03`. `adaptor.js` below means `bitvm3/utxo_referee/tradelayer_dl
 
 #### `schnorrVerify_iff_attests`
 * Statement: a BIP340 attestation `(rx, s)` for key `px` and outcome `m` verifies exactly when `lift px = some P`, `lift rx = some R` and `s·G = R + e·P`.
-* Code modelled: `verifyDlcAttestation` `adaptor.js:608-622` (builds the signature `rx || s` and calls `schnorrVerify`); `dlcAttest` `adaptor.js:585-606`.
-* **Abstracted, not proven:** announcement signature verification (`verifyNormalizedDlcOracleAnnouncement`); that an oracle's `s` is computed as `k + e·x` (`adaptor.js:598`).
+* Code modelled: `verifyDlcAttestation` `adaptor.js:642-657` (builds the signature `rx || s` and calls `schnorrVerify`); `dlcAttest` `adaptor.js:618-640`.
+* **Abstracted, not proven:** announcement signature verification (`verifyNormalizedDlcOracleAnnouncement`); that an oracle's `s` is computed as `k + e·x` (`adaptor.js:632`).
 
 #### `parseOk_iff`, `adaptorVerify_iff`, `adaptorVerifyForPoint_iff`
 * Statement: `adaptorVerify` accepts exactly when `lift px = some P`, `R0` and `T` are finite, `Rp = R0 + T` is finite with even y and x-coordinate `rx`, `s0·G` and `R0 + e·P` are finite, and `s0·G = R0 + e·P` with `e = chal rx px m`; `adaptorVerifyForPoint` additionally requires the carried `T` to equal the expected point.
@@ -166,8 +166,8 @@ at commit `5883e03`. `adaptor.js` below means `bitvm3/utxo_referee/tradelayer_dl
 
 #### `outcomePoint_some`, `cetFold_spec`
 * Statement: `outcome_point` returns `lift rx + e·lift px` after the committed-outcome check; if the subset fold returns `T`, there are selected announcements `sel` (in the announcement set, committing to `o`, with keys exactly `subset` in order) with `T = Σ rawOutcome o a`.
-* Code modelled: `outcome_point` `target.rs:483-495`; the subset loop `target.rs:603-623`; `dlcOutcomePoint` `adaptor.js:571-583`; `addPoints` `threshold.js:63-68`.
-* **Abstracted, not proven:** `verified_announcement` (`target.rs:437`) verification of each announcement's own BIP340 signature and its schema, and the checks at `target.rs:594-602` (distinct sorted announcement keys, same event and ordered outcome set), are not modelled: announcements enter as already verified; `lt` stands for the byte order on x-only keys.
+* Code modelled: `outcome_point` `target.rs:494-509`; the subset loop `target.rs:617-637`; `dlcOutcomePoint` `adaptor.js:604-616`; `addPoints` `threshold.js:63-68`.
+* **Abstracted, not proven:** `verified_announcement` (`target.rs:437`) verification of each announcement's own BIP340 signature and its schema, and the checks at `target.rs:608-616` (distinct sorted announcement keys, same event and ordered outcome set), are not modelled: announcements enter as already verified; `lt` stands for the byte order on x-only keys.
 
 #### `rawOutcome_of_attests`, `smul_scSum`, `ptSum_rawOutcome_of_attests`
 * Statement: the outcome point of an announcement whose attestation `s` verifies equals `s·G`; `(Σ s_i)·G = Σ (s_i·G)`; hence the sum of the outcome points of the selected announcements equals `(Σ s_i)·G` for valid attestation scalars `s_i`.
@@ -176,7 +176,7 @@ at commit `5883e03`. `adaptor.js` below means `bitvm3/utxo_referee/tradelayer_dl
 
 #### (d) `cet_point_binding`
 * Statement: if `cetPoint` returns `T`, the subset has at least two keys, `T` is finite, `T` is the sum of the selected outcome points, and for every list of valid BIP340 attestation scalars `ss` for `o` by the selected oracles, `(Σ s_i)·G = T` (unconditional).
-* Code modelled: `target.rs:603-623` (`outcome_point` summed from `IDENTITY`; error "combined oracle outcome point is infinity"); `threshold.js:63-80`.
+* Code modelled: `target.rs:617-637` (`outcome_point` summed from `IDENTITY`; error "combined oracle outcome point is infinity"); `threshold.js:63-80`.
 * **Abstracted, not proven:** as `cetFold_spec`.
 
 #### (d) `completing_scalar_iff`, `sum_attestations_complete`
@@ -186,12 +186,12 @@ at commit `5883e03`. `adaptor.js` below means `bitvm3/utxo_referee/tradelayer_dl
 
 #### (b)+(d) `cet_completion_iff_attestations`
 * Statement: if `cetPoint` returns `T` and a presignature passes `adaptorVerifyForPoint` with `T`, then for the selected oracles and every list `ss` of valid attestation scalars for `o`, the completion `(rx, s0 + t)` passes `schnorrVerify` on `m` if and only if `t = Σ s_i` (under `DlogUnique`).
-* Code modelled: `derive_signing_target` `target.rs:603-640` feeding `adaptor_sign` `main.rs:355`; `adaptorComplete` `adaptor.js:406`.
+* Code modelled: `derive_signing_target` `target.rs:617-654` feeding `adaptor_sign` `main.rs:355`; `adaptorComplete` `adaptor.js:406`.
 * **Abstracted, not proven:** `m` is an arbitrary message; the binding of `m` to the CET sighash (`script_path_sighash`, `target.rs`) is not part of this module.
 
 #### `no_completed_signature_without_attestation`
 * Statement: under `OracleSecrecy`, `DlogUnique`, the existence of attestation scalars for the selected oracles (`hexists`), and a holder of a passing completion-shaped signature (`sig.rx = ps.rx`) whose knowledge is closed under `adaptorExtract` (`hclosed`), the oracles attested the CET's outcome `o`.
-* Code modelled: (c) `adaptorExtract` `adaptor.js:418` and (d) `target.rs:603-623`.
+* Code modelled: (c) `adaptorExtract` `adaptor.js:418` and (d) `target.rs:617-637`.
 * **Abstracted, not proven:** `OracleSecrecy` (EUF-CMA of the oracle BIP340 keys, axiom 1) is a hypothesis; `hclosed` states that a party holding the public presignature and a completed signature computes `s - s0`, which is the code of `adaptorExtract`; `hexists` states that each announced `(R_i, P_i)` has a discrete logarithm, which holds because `lift_x(rx)` and `lift_x(px)` are curve points of a prime-order group; a signature on `m` with a different nonce (a fresh signature under the funding key) is outside this theorem and is covered by EUF-CMA of the signer's own key (axiom 1).
 
 #### `Toy.dlogUnique` and the `Toy` examples
@@ -204,9 +204,11 @@ at commit `5883e03`. `adaptor.js` below means `bitvm3/utxo_referee/tradelayer_dl
 * **F1 (adaptorSign does not reject `s0 = 0`).** `adaptor.js:333-343` and `main.rs:399-411` return a presignature without checking `s0 ≠ 0`; `adaptorVerify` rejects `s0·G` at infinity (`adaptor.js:384`). If `k0 + e·d ≡ 0 (mod n)` the signer emits a presignature its own verifier rejects. The event requires a hash output equal to `-e·d mod n`, probability about 2^-256 per attempt. No concrete input is known. The theorem `adaptorSign_verify_iff` states the exact condition. **Fixed:** both loops now take the next nonce when `s0 = 0` (`adaptor.js:337`, `main.rs:408`), and `adaptorSign_verifies` holds unconditionally.
 * **F2 (adaptorExtract does not tie the signature to the presignature).** `adaptor.js:418-431` accepts any valid signature on `m` under `pubkeyX` and relies on the final `extracted·G == T` check; a valid signature with a different nonce (the `Toy` example `⟨2, 2⟩`) makes it throw. The code never returns a wrong scalar (`adaptorExtract_sound`); it can refuse to return the right one for a non-completion signature.
 * **F3 (JS and Rust nonce and negation handling match).** Compared line by line: the even-y negation of the secret (`adaptor.js:318-319` vs `main.rs:364-366`), the aux mask `tbase = d XOR tagged_hash("BIP0340/aux", aux)` (`adaptor.js:321` vs `main.rs:367-373`), the compressed adaptor encoding in the nonce hash (`pointBytes`, `adaptor.js:207-210` vs `main.rs:376-380`), the nonce reduction mod `n`, the counter byte, the three rejection conditions and their order, the 64-iteration bound, and the challenge input order `(rx, px, m)` with `px` taken before negation. No divergence in nonce or negation handling was found. Differences that do not change accepted outputs: Rust always draws `aux` from `OsRng`, while the JS function accepts a caller-supplied `aux32` (deterministic presignatures); Rust returns errors where JS throws.
-* **F4 (oracle-set bounds differ between the oracle builder and the signing target).** `validateOracleSet` requires 3..16 announcements and a threshold of at least 2 (`threshold.js:31-33`). The signing-target derivation accepts 2..16 announcements on both sides, `dlc_signing_target.js:70` and `target.rs:585`, and a CET subset of at least 2 (`target.rs:605`). The signer therefore signs for a two-oracle announcement set that `validateOracleSet` refuses. This does not affect the algebra of (d). **Fixed:** the signing target requires 3..16 announcements on both sides (`dlc_signing_target.js:73`, `target.rs:587`, Rust test `two_announcements_are_refused`, Lean example `vContextTwo`), and a contract oracle policy needs at least 3 oracles at creation (`dlc_contract_state.js:67`).
-* **F5 (ordering primitive).** JS sorts oracle keys with `localeCompare` (`threshold.js:76`) and Rust requires strictly increasing byte order (`target.rs:613`). For lowercase 64-digit hex strings the two orders coincide; the model takes the order as the parameter `lt` and does not prove the equivalence.
+* **F4 (oracle-set bounds differ between the oracle builder and the signing target).** `validateOracleSet` requires 3..16 announcements and a threshold of at least 2 (`threshold.js:31-33`). The signing-target derivation accepts 2..16 announcements on both sides, `dlc_signing_target.js:70` and `target.rs:599`, and a CET subset of at least 2 (`target.rs:619`). The signer therefore signs for a two-oracle announcement set that `validateOracleSet` refuses. This does not affect the algebra of (d). **Fixed:** the signing target requires 3..16 announcements on both sides (`dlc_signing_target.js:73`, `target.rs:601`, Rust test `two_announcements_are_refused`, Lean example `vContextTwo`), and a contract oracle policy needs at least 3 oracles at creation (`dlc_contract_state.js:67`).
+* **F5 (ordering primitive).** JS sorts oracle keys with `localeCompare` (`threshold.js:76`) and Rust requires strictly increasing byte order (`target.rs:627`). For lowercase 64-digit hex strings the two orders coincide; the model takes the order as the parameter `lt` and does not prove the equivalence.
 * **F6 (the CET adaptor point is a plain sum).** `T = Σ (R_i + e_i·P_i)` means `Σ s_i` stays secret only while at least one oracle of the subset withholds its `s_i`. `OracleSecrecy` is false when all oracles of a CET's subset collude with a funding party; the threshold design (subsets of size `threshold`) does not change this per-subset property.
+* **F7 (a plain sum admits a rogue nonce).** An announcement was a signature by the oracle key over `(event, P, R, outcomes)` and nothing showed that the oracle knew the discrete log of `R`. An oracle of a subset `{h, c}` that announced after `h` could publish `R_c = r·G − (R_h + e_h·P_h)` for one outcome `o`; the subset's adaptor point for `o` is then `r·G + e_c·P_c`, and `c` alone completes every presignature of that CET. `OracleSecrecy` was false with one colluding oracle, not only when the whole subset colludes. **Fixed:** an announcement carries `nonceProof`, a BIP340 signature under `R` over a tagged hash of the announcement digest, checked wherever an announcement is verified (`adaptor.js:525-545`, `signing_target.rs:476-486`). The cross-implementation vectors refuse the rogue announcement with a proof under either key the rogue oracle controls.
+* **F8 (an attestation was a signature over the raw outcome message).** `s = k + H(R, P, m)·x` made `(R.x, s)` a BIP340 signature by the oracle key over the 32 bytes `m`, which a requester chooses. An attestation for an event whose outcome message was another protocol's signing digest was a valid signature over that digest. **Fixed:** the challenge is taken over `tagged_hash("TradeLayer/dlc/oracle/attested-outcome/v1", m)` (`attestedOutcomeMessage`, `adaptor.js:595-602`; `signing_target.rs:499-505`).
 
 ## 3. DLC transaction set — `formal/UTXORefFormal/TxSet.lean`
 

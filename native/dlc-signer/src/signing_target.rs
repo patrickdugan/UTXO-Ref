@@ -438,7 +438,7 @@ struct Announcement {
 fn verified_announcement(value: &Value, index: usize) -> Result<Announcement> {
     let name = format!("oracleAnnouncements[{index}]");
     let announcement = object(value, &name)?;
-    if announcement.len() != 6 || string(announcement, "kind")? != ANNOUNCEMENT_KIND {
+    if announcement.len() != 7 || string(announcement, "kind")? != ANNOUNCEMENT_KIND {
         return Err(format!("{name} has the wrong schema"));
     }
     let event_id = string(announcement, "eventId")?;
@@ -473,6 +473,17 @@ fn verified_announcement(value: &Value, index: usize) -> Result<Announcement> {
     if !schnorr_verify(&px, &digest, &signature) {
         return Err(format!("{name} signature does not verify under its oracle key"));
     }
+    // Proof of possession of the nonce. The adaptor point is a sum of
+    // outcome points R_i + e_i*P_i, so an oracle that could announce a nonce
+    // point without knowing its discrete log (R = r*G - O_other) would alone
+    // know the discrete log of the sum for one outcome.
+    let nonce_proof: [u8; 64] = lower_hex(string(announcement, "nonceProof")?, 64, "announcement nonce proof")?
+        .try_into()
+        .expect("64 bytes");
+    let nonce_proof_digest = tagged_hash("TradeLayer/dlc/oracle/nonce-proof/v1", &[&digest]);
+    if !schnorr_verify(&rx, &nonce_proof_digest, &nonce_proof) {
+        return Err(format!("{name} nonce proof does not verify under its nonce point"));
+    }
     Ok(Announcement {
         event_id: event_id.to_owned(),
         px,
@@ -485,9 +496,12 @@ fn outcome_point(announcement: &Announcement, outcome: &[u8; 32]) -> Result<Proj
     if !announcement.outcomes.contains(outcome) {
         return Err("CET outcome is not committed by the oracle announcement".to_owned());
     }
+    // The oracle attests a tagged form of the outcome message, so an
+    // attestation is never a BIP340 signature over another protocol's digest.
+    let attested = tagged_hash("TradeLayer/dlc/oracle/attested-outcome/v1", &[outcome]);
     let e = reduce(tagged_hash(
         "BIP0340/challenge",
-        &[&announcement.rx, &announcement.px, outcome],
+        &[&announcement.rx, &announcement.px, &attested],
     ));
     Ok(lift_x(&announcement.rx)? + lift_x(&announcement.px)? * e)
 }

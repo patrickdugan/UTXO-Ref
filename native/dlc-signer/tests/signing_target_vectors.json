@@ -7,35 +7,38 @@
         {
           "eventId": "signing-target-vector-event",
           "kind": "tradelayer_dlc_oracle_announcement_v1",
+          "nonceProof": "e1cd7fc9b3b74268ed7e57c6a3e0a04fc82dd0314c4f1723cbc97a82b70d621968d1ffc187f71b2b6cb62e3942d3469623851594ae593cee49058b5e2173664f",
           "outcomeMessages": [
             "886b2cc4599f5f1086a963cf98cb513693f30fcf8f8e172108418190419ab17c",
             "677492913ff211ff828514568f8ef6b9573b9b8aef337997950f93fb9905b20e"
           ],
           "px": "0141b22950fda59d7e3edea65b7d7e0b1a377b00819f72b840bf168083b53a17",
-          "rx": "8a77298326cf6895863848094c6065f0a3e8596e6eaf6d2fa7337e33fc46270e",
-          "signature": "1e18a04d3cbccd913af9e3bf2909e49821692f61f363c45b24db4e2d4650018d471eafa2665842035dae037045f41c533f55afcafad1782c42eeb03031a7cc7f"
+          "rx": "c7da73e9e7aea9f5f902af91676c6ab7d95de7c699cc9de467972fc44320a03b",
+          "signature": "867acbf6b2360be73c731d2b67aa79087686d00e946d1cf78cf81c1233b1c672f4bc0fe0412f1823f712186c685ca79a1c5e05cf514706aef3e5ef2a6fdb9702"
         },
         {
           "eventId": "signing-target-vector-event",
           "kind": "tradelayer_dlc_oracle_announcement_v1",
+          "nonceProof": "b6104ae74dd885ebfa081fab0094bfa37c34cdca4df06c8b9c5a17d987878efa2208257cf618152f27cf8f53a25ed7ab1c6a5a01ed7136353e7749d5610a2662",
           "outcomeMessages": [
             "886b2cc4599f5f1086a963cf98cb513693f30fcf8f8e172108418190419ab17c",
             "677492913ff211ff828514568f8ef6b9573b9b8aef337997950f93fb9905b20e"
           ],
           "px": "0729d7ae77ce1096f896e90a5d8a2415d0ed8cb136c5499b38339595c715dafa",
-          "rx": "a2836e0250fa8c0bd4b8427a23f105fbc8e24c41ae73b985369651ec14bd37ee",
-          "signature": "d5cfac1b0df19a0926b3cc006d1c7a84c258bb2472aa6ab452bc8fdf5307e8d75501ef475358f97d85f66d50348e5fca0e615971389d765927ee6fe9215524d9"
+          "rx": "6ddc8cd26c8f38a17c6c76ef40235ccf80ac8d12de77729afca27e2a8abed853",
+          "signature": "0f3389fb7302111b987e2c2dbc9eedd1ac9eae1b3835f72b1564e6a2cfb7fa137ba0b9336bfec3b018d23014c564bf16899dd61d90bc5a5ad38c11a1a7dbb956"
         },
         {
           "eventId": "signing-target-vector-event",
           "kind": "tradelayer_dlc_oracle_announcement_v1",
+          "nonceProof": "347135a91e1ee80f6126c100f15a4db3070995aaea57b3beae25051f0dd01bcecc010eeacbaf1faa0b6bab9d8ce3993d0f5f420b5414895b79e7035e16a0e0d5",
           "outcomeMessages": [
             "886b2cc4599f5f1086a963cf98cb513693f30fcf8f8e172108418190419ab17c",
             "677492913ff211ff828514568f8ef6b9573b9b8aef337997950f93fb9905b20e"
           ],
           "px": "94b1dbd67020711302483b99c6ca12d460722ed556232dd094e12dbba65e963c",
-          "rx": "494f6782f36180cdf5527e510bfedfd71a22ca33b2185ef55422aea1e2b2e96a",
-          "signature": "1b45b40d8174247bc04d0546be60531ccda117561aadbc1ae6a335733908c64edf572fc70a5f7e683211a7283428d936ec8d26615c3b545a2ae79bb5764ec22d"
+          "rx": "7f1576ca4c4345be8af1538afd77d35d5523b56df3894864b844e2488b39b728",
+          "signature": "d161b2488c72782d2b77b5ae90fd8791f437b08b198fc44ca135aa05569b14cd80f8806a45a8fdacbeef66c814eb073c3c3096bda219e77f78390ec1df41400b"
         }
       ],
       "transactionSet": {
@@ -146,12 +149,12 @@
       "cetTxid": "6a1839b6b7de20e4efab36be48d0811b37b32ccfe724e76326d409c56059e7d4",
       "cetSetDigest": "406b7f090b07c7d51a3854ea53e58525044385e3ce9997101e7824e58920390f",
       "fundingTemplateDigest": "342efdf687dff7efd6405e97e430cf9fe5767c211fe2f844e210840daa2fd414",
-      "oracleAnnouncementsDigest": "76dfdc09c49efb7e848a6b180dbc4f0fa31f4a2c0b1420cab8659192308ee0dc",
+      "oracleAnnouncementsDigest": "6c314cccc21ca8489fd7ff3b93120ea520ef396fcb0b99aff0104d38bbf61455",
       "oracleEventId": "signing-target-vector-event",
       "sighash": "b351d68cbf81ecb861921b9a02ff45f2ec47089150debafa35406bf0cc3de731",
       "adaptorPoint": {
-        "x": "71e73d81286bbf1cdd54c6c0c0b504231fb93cec8ffe94d74b3e9aff22f4db15",
-        "y": "af67bb402f89c864608ccc1d207c913f9c7e429f26ffde550fe158148b4e918a"
+        "x": "8ec81b79b6dfc17af79d098d9710119bdecb9378d231cf650cc730202661e48c",
+        "y": "cf4e3d99b3bbac06b847f2cad587c7d1d366e0aa0a3f48cf3f3277cef658ca97"
       }
     },
     "payload": {
@@ -159,12 +162,12 @@
       "cetTxid": "6a1839b6b7de20e4efab36be48d0811b37b32ccfe724e76326d409c56059e7d4",
       "cetSetDigest": "406b7f090b07c7d51a3854ea53e58525044385e3ce9997101e7824e58920390f",
       "fundingTemplateDigest": "342efdf687dff7efd6405e97e430cf9fe5767c211fe2f844e210840daa2fd414",
-      "oracleAnnouncementsDigest": "76dfdc09c49efb7e848a6b180dbc4f0fa31f4a2c0b1420cab8659192308ee0dc",
+      "oracleAnnouncementsDigest": "6c314cccc21ca8489fd7ff3b93120ea520ef396fcb0b99aff0104d38bbf61455",
       "oracleEventId": "signing-target-vector-event",
       "sighash": "b351d68cbf81ecb861921b9a02ff45f2ec47089150debafa35406bf0cc3de731",
       "adaptorPoint": {
-        "x": "71e73d81286bbf1cdd54c6c0c0b504231fb93cec8ffe94d74b3e9aff22f4db15",
-        "y": "af67bb402f89c864608ccc1d207c913f9c7e429f26ffde550fe158148b4e918a"
+        "x": "8ec81b79b6dfc17af79d098d9710119bdecb9378d231cf650cc730202661e48c",
+        "y": "cf4e3d99b3bbac06b847f2cad587c7d1d366e0aa0a3f48cf3f3277cef658ca97"
       }
     },
     "request": {
@@ -172,12 +175,12 @@
       "cetTxid": "6a1839b6b7de20e4efab36be48d0811b37b32ccfe724e76326d409c56059e7d4",
       "cetSetDigest": "406b7f090b07c7d51a3854ea53e58525044385e3ce9997101e7824e58920390f",
       "fundingTemplateDigest": "342efdf687dff7efd6405e97e430cf9fe5767c211fe2f844e210840daa2fd414",
-      "oracleAnnouncementsDigest": "76dfdc09c49efb7e848a6b180dbc4f0fa31f4a2c0b1420cab8659192308ee0dc",
+      "oracleAnnouncementsDigest": "6c314cccc21ca8489fd7ff3b93120ea520ef396fcb0b99aff0104d38bbf61455",
       "oracleEventId": "signing-target-vector-event",
       "sighash": "b351d68cbf81ecb861921b9a02ff45f2ec47089150debafa35406bf0cc3de731",
       "adaptorPoint": {
-        "x": "71e73d81286bbf1cdd54c6c0c0b504231fb93cec8ffe94d74b3e9aff22f4db15",
-        "y": "af67bb402f89c864608ccc1d207c913f9c7e429f26ffde550fe158148b4e918a"
+        "x": "8ec81b79b6dfc17af79d098d9710119bdecb9378d231cf650cc730202661e48c",
+        "y": "cf4e3d99b3bbac06b847f2cad587c7d1d366e0aa0a3f48cf3f3277cef658ca97"
       },
       "signingContext": {
         "cetTxid": "6a1839b6b7de20e4efab36be48d0811b37b32ccfe724e76326d409c56059e7d4",
@@ -185,35 +188,38 @@
           {
             "eventId": "signing-target-vector-event",
             "kind": "tradelayer_dlc_oracle_announcement_v1",
+            "nonceProof": "e1cd7fc9b3b74268ed7e57c6a3e0a04fc82dd0314c4f1723cbc97a82b70d621968d1ffc187f71b2b6cb62e3942d3469623851594ae593cee49058b5e2173664f",
             "outcomeMessages": [
               "886b2cc4599f5f1086a963cf98cb513693f30fcf8f8e172108418190419ab17c",
               "677492913ff211ff828514568f8ef6b9573b9b8aef337997950f93fb9905b20e"
             ],
             "px": "0141b22950fda59d7e3edea65b7d7e0b1a377b00819f72b840bf168083b53a17",
-            "rx": "8a77298326cf6895863848094c6065f0a3e8596e6eaf6d2fa7337e33fc46270e",
-            "signature": "1e18a04d3cbccd913af9e3bf2909e49821692f61f363c45b24db4e2d4650018d471eafa2665842035dae037045f41c533f55afcafad1782c42eeb03031a7cc7f"
+            "rx": "c7da73e9e7aea9f5f902af91676c6ab7d95de7c699cc9de467972fc44320a03b",
+            "signature": "867acbf6b2360be73c731d2b67aa79087686d00e946d1cf78cf81c1233b1c672f4bc0fe0412f1823f712186c685ca79a1c5e05cf514706aef3e5ef2a6fdb9702"
           },
           {
             "eventId": "signing-target-vector-event",
             "kind": "tradelayer_dlc_oracle_announcement_v1",
+            "nonceProof": "b6104ae74dd885ebfa081fab0094bfa37c34cdca4df06c8b9c5a17d987878efa2208257cf618152f27cf8f53a25ed7ab1c6a5a01ed7136353e7749d5610a2662",
             "outcomeMessages": [
               "886b2cc4599f5f1086a963cf98cb513693f30fcf8f8e172108418190419ab17c",
               "677492913ff211ff828514568f8ef6b9573b9b8aef337997950f93fb9905b20e"
             ],
             "px": "0729d7ae77ce1096f896e90a5d8a2415d0ed8cb136c5499b38339595c715dafa",
-            "rx": "a2836e0250fa8c0bd4b8427a23f105fbc8e24c41ae73b985369651ec14bd37ee",
-            "signature": "d5cfac1b0df19a0926b3cc006d1c7a84c258bb2472aa6ab452bc8fdf5307e8d75501ef475358f97d85f66d50348e5fca0e615971389d765927ee6fe9215524d9"
+            "rx": "6ddc8cd26c8f38a17c6c76ef40235ccf80ac8d12de77729afca27e2a8abed853",
+            "signature": "0f3389fb7302111b987e2c2dbc9eedd1ac9eae1b3835f72b1564e6a2cfb7fa137ba0b9336bfec3b018d23014c564bf16899dd61d90bc5a5ad38c11a1a7dbb956"
           },
           {
             "eventId": "signing-target-vector-event",
             "kind": "tradelayer_dlc_oracle_announcement_v1",
+            "nonceProof": "347135a91e1ee80f6126c100f15a4db3070995aaea57b3beae25051f0dd01bcecc010eeacbaf1faa0b6bab9d8ce3993d0f5f420b5414895b79e7035e16a0e0d5",
             "outcomeMessages": [
               "886b2cc4599f5f1086a963cf98cb513693f30fcf8f8e172108418190419ab17c",
               "677492913ff211ff828514568f8ef6b9573b9b8aef337997950f93fb9905b20e"
             ],
             "px": "94b1dbd67020711302483b99c6ca12d460722ed556232dd094e12dbba65e963c",
-            "rx": "494f6782f36180cdf5527e510bfedfd71a22ca33b2185ef55422aea1e2b2e96a",
-            "signature": "1b45b40d8174247bc04d0546be60531ccda117561aadbc1ae6a335733908c64edf572fc70a5f7e683211a7283428d936ec8d26615c3b545a2ae79bb5764ec22d"
+            "rx": "7f1576ca4c4345be8af1538afd77d35d5523b56df3894864b844e2488b39b728",
+            "signature": "d161b2488c72782d2b77b5ae90fd8791f437b08b198fc44ca135aa05569b14cd80f8806a45a8fdacbeef66c814eb073c3c3096bda219e77f78390ec1df41400b"
           }
         ],
         "transactionSet": {
@@ -329,35 +335,38 @@
           {
             "eventId": "signing-target-vector-event",
             "kind": "tradelayer_dlc_oracle_announcement_v1",
+            "nonceProof": "e1cd7fc9b3b74268ed7e57c6a3e0a04fc82dd0314c4f1723cbc97a82b70d621968d1ffc187f71b2b6cb62e3942d3469623851594ae593cee49058b5e2173664f",
             "outcomeMessages": [
               "886b2cc4599f5f1086a963cf98cb513693f30fcf8f8e172108418190419ab17c",
               "677492913ff211ff828514568f8ef6b9573b9b8aef337997950f93fb9905b20e"
             ],
             "px": "0141b22950fda59d7e3edea65b7d7e0b1a377b00819f72b840bf168083b53a17",
-            "rx": "8a77298326cf6895863848094c6065f0a3e8596e6eaf6d2fa7337e33fc46270e",
-            "signature": "1e18a04d3cbccd913af9e3bf2909e49821692f61f363c45b24db4e2d4650018d471eafa2665842035dae037045f41c533f55afcafad1782c42eeb03031a7cc7f"
+            "rx": "c7da73e9e7aea9f5f902af91676c6ab7d95de7c699cc9de467972fc44320a03b",
+            "signature": "867acbf6b2360be73c731d2b67aa79087686d00e946d1cf78cf81c1233b1c672f4bc0fe0412f1823f712186c685ca79a1c5e05cf514706aef3e5ef2a6fdb9702"
           },
           {
             "eventId": "signing-target-vector-event",
             "kind": "tradelayer_dlc_oracle_announcement_v1",
+            "nonceProof": "b6104ae74dd885ebfa081fab0094bfa37c34cdca4df06c8b9c5a17d987878efa2208257cf618152f27cf8f53a25ed7ab1c6a5a01ed7136353e7749d5610a2662",
             "outcomeMessages": [
               "886b2cc4599f5f1086a963cf98cb513693f30fcf8f8e172108418190419ab17c",
               "677492913ff211ff828514568f8ef6b9573b9b8aef337997950f93fb9905b20e"
             ],
             "px": "0729d7ae77ce1096f896e90a5d8a2415d0ed8cb136c5499b38339595c715dafa",
-            "rx": "a2836e0250fa8c0bd4b8427a23f105fbc8e24c41ae73b985369651ec14bd37ee",
-            "signature": "d5cfac1b0df19a0926b3cc006d1c7a84c258bb2472aa6ab452bc8fdf5307e8d75501ef475358f97d85f66d50348e5fca0e615971389d765927ee6fe9215524d9"
+            "rx": "6ddc8cd26c8f38a17c6c76ef40235ccf80ac8d12de77729afca27e2a8abed853",
+            "signature": "0f3389fb7302111b987e2c2dbc9eedd1ac9eae1b3835f72b1564e6a2cfb7fa137ba0b9336bfec3b018d23014c564bf16899dd61d90bc5a5ad38c11a1a7dbb956"
           },
           {
             "eventId": "signing-target-vector-event",
             "kind": "tradelayer_dlc_oracle_announcement_v1",
+            "nonceProof": "347135a91e1ee80f6126c100f15a4db3070995aaea57b3beae25051f0dd01bcecc010eeacbaf1faa0b6bab9d8ce3993d0f5f420b5414895b79e7035e16a0e0d5",
             "outcomeMessages": [
               "886b2cc4599f5f1086a963cf98cb513693f30fcf8f8e172108418190419ab17c",
               "677492913ff211ff828514568f8ef6b9573b9b8aef337997950f93fb9905b20e"
             ],
             "px": "94b1dbd67020711302483b99c6ca12d460722ed556232dd094e12dbba65e963c",
-            "rx": "494f6782f36180cdf5527e510bfedfd71a22ca33b2185ef55422aea1e2b2e96a",
-            "signature": "1b45b40d8174247bc04d0546be60531ccda117561aadbc1ae6a335733908c64edf572fc70a5f7e683211a7283428d936ec8d26615c3b545a2ae79bb5764ec22d"
+            "rx": "7f1576ca4c4345be8af1538afd77d35d5523b56df3894864b844e2488b39b728",
+            "signature": "d161b2488c72782d2b77b5ae90fd8791f437b08b198fc44ca135aa05569b14cd80f8806a45a8fdacbeef66c814eb073c3c3096bda219e77f78390ec1df41400b"
           }
         ],
         "transactionSet": {
@@ -471,35 +480,38 @@
           {
             "eventId": "signing-target-vector-event",
             "kind": "tradelayer_dlc_oracle_announcement_v1",
+            "nonceProof": "e1cd7fc9b3b74268ed7e57c6a3e0a04fc82dd0314c4f1723cbc97a82b70d621968d1ffc187f71b2b6cb62e3942d3469623851594ae593cee49058b5e2173664f",
             "outcomeMessages": [
               "886b2cc4599f5f1086a963cf98cb513693f30fcf8f8e172108418190419ab17c",
               "677492913ff211ff828514568f8ef6b9573b9b8aef337997950f93fb9905b20e"
             ],
             "px": "0141b22950fda59d7e3edea65b7d7e0b1a377b00819f72b840bf168083b53a17",
-            "rx": "8a77298326cf6895863848094c6065f0a3e8596e6eaf6d2fa7337e33fc46270e",
-            "signature": "1e18a04d3cbccd913af9e3bf2909e49821692f61f363c45b24db4e2d4650018d471eafa2665842035dae037045f41c533f55afcafad1782c42eeb03031a7cc7f"
+            "rx": "c7da73e9e7aea9f5f902af91676c6ab7d95de7c699cc9de467972fc44320a03b",
+            "signature": "867acbf6b2360be73c731d2b67aa79087686d00e946d1cf78cf81c1233b1c672f4bc0fe0412f1823f712186c685ca79a1c5e05cf514706aef3e5ef2a6fdb9702"
           },
           {
             "eventId": "signing-target-vector-event",
             "kind": "tradelayer_dlc_oracle_announcement_v1",
+            "nonceProof": "b6104ae74dd885ebfa081fab0094bfa37c34cdca4df06c8b9c5a17d987878efa2208257cf618152f27cf8f53a25ed7ab1c6a5a01ed7136353e7749d5610a2662",
             "outcomeMessages": [
               "886b2cc4599f5f1086a963cf98cb513693f30fcf8f8e172108418190419ab17c",
               "677492913ff211ff828514568f8ef6b9573b9b8aef337997950f93fb9905b20e"
             ],
             "px": "0729d7ae77ce1096f896e90a5d8a2415d0ed8cb136c5499b38339595c715dafa",
-            "rx": "a2836e0250fa8c0bd4b8427a23f105fbc8e24c41ae73b985369651ec14bd37ee",
-            "signature": "d5cfac1b0df19a0926b3cc006d1c7a84c258bb2472aa6ab452bc8fdf5307e8d75501ef475358f97d85f66d50348e5fca0e615971389d765927ee6fe9215524d9"
+            "rx": "6ddc8cd26c8f38a17c6c76ef40235ccf80ac8d12de77729afca27e2a8abed853",
+            "signature": "0f3389fb7302111b987e2c2dbc9eedd1ac9eae1b3835f72b1564e6a2cfb7fa137ba0b9336bfec3b018d23014c564bf16899dd61d90bc5a5ad38c11a1a7dbb956"
           },
           {
             "eventId": "signing-target-vector-event",
             "kind": "tradelayer_dlc_oracle_announcement_v1",
+            "nonceProof": "347135a91e1ee80f6126c100f15a4db3070995aaea57b3beae25051f0dd01bcecc010eeacbaf1faa0b6bab9d8ce3993d0f5f420b5414895b79e7035e16a0e0d5",
             "outcomeMessages": [
               "886b2cc4599f5f1086a963cf98cb513693f30fcf8f8e172108418190419ab17c",
               "677492913ff211ff828514568f8ef6b9573b9b8aef337997950f93fb9905b20e"
             ],
             "px": "94b1dbd67020711302483b99c6ca12d460722ed556232dd094e12dbba65e963c",
-            "rx": "494f6782f36180cdf5527e510bfedfd71a22ca33b2185ef55422aea1e2b2e96a",
-            "signature": "1b45b40d8174247bc04d0546be60531ccda117561aadbc1ae6a335733908c64edf572fc70a5f7e683211a7283428d936ec8d26615c3b545a2ae79bb5764ec22d"
+            "rx": "7f1576ca4c4345be8af1538afd77d35d5523b56df3894864b844e2488b39b728",
+            "signature": "d161b2488c72782d2b77b5ae90fd8791f437b08b198fc44ca135aa05569b14cd80f8806a45a8fdacbeef66c814eb073c3c3096bda219e77f78390ec1df41400b"
           }
         ],
         "transactionSet": {
@@ -613,35 +625,38 @@
           {
             "eventId": "signing-target-vector-event",
             "kind": "tradelayer_dlc_oracle_announcement_v1",
+            "nonceProof": "e1cd7fc9b3b74268ed7e57c6a3e0a04fc82dd0314c4f1723cbc97a82b70d621968d1ffc187f71b2b6cb62e3942d3469623851594ae593cee49058b5e2173664f",
             "outcomeMessages": [
               "886b2cc4599f5f1086a963cf98cb513693f30fcf8f8e172108418190419ab17c",
               "677492913ff211ff828514568f8ef6b9573b9b8aef337997950f93fb9905b20e"
             ],
             "px": "0141b22950fda59d7e3edea65b7d7e0b1a377b00819f72b840bf168083b53a17",
-            "rx": "8a77298326cf6895863848094c6065f0a3e8596e6eaf6d2fa7337e33fc46270e",
-            "signature": "1e18a04d3cbccd913af9e3bf2909e49821692f61f363c45b24db4e2d4650018d471eafa2665842035dae037045f41c533f55afcafad1782c42eeb03031a7cc7f"
+            "rx": "c7da73e9e7aea9f5f902af91676c6ab7d95de7c699cc9de467972fc44320a03b",
+            "signature": "867acbf6b2360be73c731d2b67aa79087686d00e946d1cf78cf81c1233b1c672f4bc0fe0412f1823f712186c685ca79a1c5e05cf514706aef3e5ef2a6fdb9702"
           },
           {
             "eventId": "signing-target-vector-event",
             "kind": "tradelayer_dlc_oracle_announcement_v1",
+            "nonceProof": "b6104ae74dd885ebfa081fab0094bfa37c34cdca4df06c8b9c5a17d987878efa2208257cf618152f27cf8f53a25ed7ab1c6a5a01ed7136353e7749d5610a2662",
             "outcomeMessages": [
               "886b2cc4599f5f1086a963cf98cb513693f30fcf8f8e172108418190419ab17c",
               "677492913ff211ff828514568f8ef6b9573b9b8aef337997950f93fb9905b20e"
             ],
             "px": "0729d7ae77ce1096f896e90a5d8a2415d0ed8cb136c5499b38339595c715dafa",
-            "rx": "a2836e0250fa8c0bd4b8427a23f105fbc8e24c41ae73b985369651ec14bd37ee",
-            "signature": "d5cfac1b0df19a0926b3cc006d1c7a84c258bb2472aa6ab452bc8fdf5307e8d75501ef475358f97d85f66d50348e5fca0e615971389d765927ee6fe9215524d9"
+            "rx": "6ddc8cd26c8f38a17c6c76ef40235ccf80ac8d12de77729afca27e2a8abed853",
+            "signature": "0f3389fb7302111b987e2c2dbc9eedd1ac9eae1b3835f72b1564e6a2cfb7fa137ba0b9336bfec3b018d23014c564bf16899dd61d90bc5a5ad38c11a1a7dbb956"
           },
           {
             "eventId": "signing-target-vector-event",
             "kind": "tradelayer_dlc_oracle_announcement_v1",
+            "nonceProof": "347135a91e1ee80f6126c100f15a4db3070995aaea57b3beae25051f0dd01bcecc010eeacbaf1faa0b6bab9d8ce3993d0f5f420b5414895b79e7035e16a0e0d5",
             "outcomeMessages": [
               "886b2cc4599f5f1086a963cf98cb513693f30fcf8f8e172108418190419ab17c",
               "677492913ff211ff828514568f8ef6b9573b9b8aef337997950f93fb9905b20e"
             ],
             "px": "94b1dbd67020711302483b99c6ca12d460722ed556232dd094e12dbba65e963c",
-            "rx": "494f6782f36180cdf5527e510bfedfd71a22ca33b2185ef55422aea1e2b2e96a",
-            "signature": "1b45b40d8174247bc04d0546be60531ccda117561aadbc1ae6a335733908c64edf572fc70a5f7e683211a7283428d936ec8d26615c3b545a2ae79bb5764ec22d"
+            "rx": "7f1576ca4c4345be8af1538afd77d35d5523b56df3894864b844e2488b39b728",
+            "signature": "d161b2488c72782d2b77b5ae90fd8791f437b08b198fc44ca135aa05569b14cd80f8806a45a8fdacbeef66c814eb073c3c3096bda219e77f78390ec1df41400b"
           }
         ],
         "transactionSet": {
@@ -755,35 +770,38 @@
           {
             "eventId": "signing-target-vector-event",
             "kind": "tradelayer_dlc_oracle_announcement_v1",
+            "nonceProof": "e1cd7fc9b3b74268ed7e57c6a3e0a04fc82dd0314c4f1723cbc97a82b70d621968d1ffc187f71b2b6cb62e3942d3469623851594ae593cee49058b5e2173664f",
             "outcomeMessages": [
               "886b2cc4599f5f1086a963cf98cb513693f30fcf8f8e172108418190419ab17c",
               "677492913ff211ff828514568f8ef6b9573b9b8aef337997950f93fb9905b20e"
             ],
             "px": "0141b22950fda59d7e3edea65b7d7e0b1a377b00819f72b840bf168083b53a17",
-            "rx": "8a77298326cf6895863848094c6065f0a3e8596e6eaf6d2fa7337e33fc46270e",
-            "signature": "1e18a04d3cbccd913af9e3bf2909e49821692f61f363c45b24db4e2d4650018d471eafa2665842035dae037045f41c533f55afcafad1782c42eeb03031a7cc7f"
+            "rx": "c7da73e9e7aea9f5f902af91676c6ab7d95de7c699cc9de467972fc44320a03b",
+            "signature": "867acbf6b2360be73c731d2b67aa79087686d00e946d1cf78cf81c1233b1c672f4bc0fe0412f1823f712186c685ca79a1c5e05cf514706aef3e5ef2a6fdb9702"
           },
           {
             "eventId": "signing-target-vector-event",
             "kind": "tradelayer_dlc_oracle_announcement_v1",
+            "nonceProof": "b6104ae74dd885ebfa081fab0094bfa37c34cdca4df06c8b9c5a17d987878efa2208257cf618152f27cf8f53a25ed7ab1c6a5a01ed7136353e7749d5610a2662",
             "outcomeMessages": [
               "886b2cc4599f5f1086a963cf98cb513693f30fcf8f8e172108418190419ab17c",
               "677492913ff211ff828514568f8ef6b9573b9b8aef337997950f93fb9905b20e"
             ],
             "px": "0729d7ae77ce1096f896e90a5d8a2415d0ed8cb136c5499b38339595c715dafa",
-            "rx": "a2836e0250fa8c0bd4b8427a23f105fbc8e24c41ae73b985369651ec14bd37ee",
-            "signature": "d5cfac1b0df19a0926b3cc006d1c7a84c258bb2472aa6ab452bc8fdf5307e8d75501ef475358f97d85f66d50348e5fca0e615971389d765927ee6fe9215524d9"
+            "rx": "6ddc8cd26c8f38a17c6c76ef40235ccf80ac8d12de77729afca27e2a8abed853",
+            "signature": "0f3389fb7302111b987e2c2dbc9eedd1ac9eae1b3835f72b1564e6a2cfb7fa137ba0b9336bfec3b018d23014c564bf16899dd61d90bc5a5ad38c11a1a7dbb956"
           },
           {
             "eventId": "signing-target-vector-event",
             "kind": "tradelayer_dlc_oracle_announcement_v1",
+            "nonceProof": "347135a91e1ee80f6126c100f15a4db3070995aaea57b3beae25051f0dd01bcecc010eeacbaf1faa0b6bab9d8ce3993d0f5f420b5414895b79e7035e16a0e0d5",
             "outcomeMessages": [
               "886b2cc4599f5f1086a963cf98cb513693f30fcf8f8e172108418190419ab17c",
               "677492913ff211ff828514568f8ef6b9573b9b8aef337997950f93fb9905b20e"
             ],
             "px": "94b1dbd67020711302483b99c6ca12d460722ed556232dd094e12dbba65e963c",
-            "rx": "494f6782f36180cdf5527e510bfedfd71a22ca33b2185ef55422aea1e2b2e96a",
-            "signature": "1b45b40d8174247bc04d0546be60531ccda117561aadbc1ae6a335733908c64edf572fc70a5f7e683211a7283428d936ec8d26615c3b545a2ae79bb5764ec22d"
+            "rx": "7f1576ca4c4345be8af1538afd77d35d5523b56df3894864b844e2488b39b728",
+            "signature": "d161b2488c72782d2b77b5ae90fd8791f437b08b198fc44ca135aa05569b14cd80f8806a45a8fdacbeef66c814eb073c3c3096bda219e77f78390ec1df41400b"
           }
         ],
         "transactionSet": {
@@ -897,35 +915,38 @@
           {
             "eventId": "signing-target-vector-event",
             "kind": "tradelayer_dlc_oracle_announcement_v1",
+            "nonceProof": "e1cd7fc9b3b74268ed7e57c6a3e0a04fc82dd0314c4f1723cbc97a82b70d621968d1ffc187f71b2b6cb62e3942d3469623851594ae593cee49058b5e2173664f",
             "outcomeMessages": [
               "886b2cc4599f5f1086a963cf98cb513693f30fcf8f8e172108418190419ab17c",
               "677492913ff211ff828514568f8ef6b9573b9b8aef337997950f93fb9905b20e"
             ],
             "px": "0141b22950fda59d7e3edea65b7d7e0b1a377b00819f72b840bf168083b53a17",
-            "rx": "8a77298326cf6895863848094c6065f0a3e8596e6eaf6d2fa7337e33fc46270e",
-            "signature": "1e18a04d3cbccd913af9e3bf2909e49821692f61f363c45b24db4e2d4650018d471eafa2665842035dae037045f41c533f55afcafad1782c42eeb03031a7cc7f"
+            "rx": "c7da73e9e7aea9f5f902af91676c6ab7d95de7c699cc9de467972fc44320a03b",
+            "signature": "867acbf6b2360be73c731d2b67aa79087686d00e946d1cf78cf81c1233b1c672f4bc0fe0412f1823f712186c685ca79a1c5e05cf514706aef3e5ef2a6fdb9702"
           },
           {
             "eventId": "signing-target-vector-event",
             "kind": "tradelayer_dlc_oracle_announcement_v1",
+            "nonceProof": "b6104ae74dd885ebfa081fab0094bfa37c34cdca4df06c8b9c5a17d987878efa2208257cf618152f27cf8f53a25ed7ab1c6a5a01ed7136353e7749d5610a2662",
             "outcomeMessages": [
               "886b2cc4599f5f1086a963cf98cb513693f30fcf8f8e172108418190419ab17c",
               "677492913ff211ff828514568f8ef6b9573b9b8aef337997950f93fb9905b20e"
             ],
             "px": "0729d7ae77ce1096f896e90a5d8a2415d0ed8cb136c5499b38339595c715dafa",
-            "rx": "a2836e0250fa8c0bd4b8427a23f105fbc8e24c41ae73b985369651ec14bd37ee",
-            "signature": "d5cfac1b0df19a0926b3cc006d1c7a84c258bb2472aa6ab452bc8fdf5307e8d75501ef475358f97d85f66d50348e5fca0e615971389d765927ee6fe9215524d9"
+            "rx": "6ddc8cd26c8f38a17c6c76ef40235ccf80ac8d12de77729afca27e2a8abed853",
+            "signature": "0f3389fb7302111b987e2c2dbc9eedd1ac9eae1b3835f72b1564e6a2cfb7fa137ba0b9336bfec3b018d23014c564bf16899dd61d90bc5a5ad38c11a1a7dbb956"
           },
           {
             "eventId": "signing-target-vector-event",
             "kind": "tradelayer_dlc_oracle_announcement_v1",
+            "nonceProof": "347135a91e1ee80f6126c100f15a4db3070995aaea57b3beae25051f0dd01bcecc010eeacbaf1faa0b6bab9d8ce3993d0f5f420b5414895b79e7035e16a0e0d5",
             "outcomeMessages": [
               "886b2cc4599f5f1086a963cf98cb513693f30fcf8f8e172108418190419ab17c",
               "677492913ff211ff828514568f8ef6b9573b9b8aef337997950f93fb9905b20e"
             ],
             "px": "94b1dbd67020711302483b99c6ca12d460722ed556232dd094e12dbba65e963c",
-            "rx": "494f6782f36180cdf5527e510bfedfd71a22ca33b2185ef55422aea1e2b2e96a",
-            "signature": "1b45b40d8174247bc04d0546be60531ccda117561aadbc1ae6a335733908c64edf572fc70a5f7e683211a7283428d936ec8d26615c3b545a2ae79bb5764ec22d"
+            "rx": "7f1576ca4c4345be8af1538afd77d35d5523b56df3894864b844e2488b39b728",
+            "signature": "d161b2488c72782d2b77b5ae90fd8791f437b08b198fc44ca135aa05569b14cd80f8806a45a8fdacbeef66c814eb073c3c3096bda219e77f78390ec1df41400b"
           }
         ],
         "transactionSet": {
@@ -1039,14 +1060,148 @@
           {
             "eventId": "signing-target-vector-event",
             "kind": "tradelayer_dlc_oracle_announcement_v1",
+            "nonceProof": "e1cd7fc9b3b74268ed7e57c6a3e0a04fc82dd0314c4f1723cbc97a82b70d621968d1ffc187f71b2b6cb62e3942d3469623851594ae593cee49058b5e2173664f",
             "outcomeMessages": [
               "886b2cc4599f5f1086a963cf98cb513693f30fcf8f8e172108418190419ab17c",
               "677492913ff211ff828514568f8ef6b9573b9b8aef337997950f93fb9905b20e"
             ],
             "px": "0141b22950fda59d7e3edea65b7d7e0b1a377b00819f72b840bf168083b53a17",
-            "rx": "8a77298326cf6895863848094c6065f0a3e8596e6eaf6d2fa7337e33fc46270e",
-            "signature": "1e18a04d3cbccd913af9e3bf2909e49821692f61f363c45b24db4e2d4650018d471eafa2665842035dae037045f41c533f55afcafad1782c42eeb03031a7cc70"
+            "rx": "c7da73e9e7aea9f5f902af91676c6ab7d95de7c699cc9de467972fc44320a03b",
+            "signature": "867acbf6b2360be73c731d2b67aa79087686d00e946d1cf78cf81c1233b1c672f4bc0fe0412f1823f712186c685ca79a1c5e05cf514706aef3e5ef2a6fdb9700"
           },
+          {
+            "eventId": "signing-target-vector-event",
+            "kind": "tradelayer_dlc_oracle_announcement_v1",
+            "nonceProof": "b6104ae74dd885ebfa081fab0094bfa37c34cdca4df06c8b9c5a17d987878efa2208257cf618152f27cf8f53a25ed7ab1c6a5a01ed7136353e7749d5610a2662",
+            "outcomeMessages": [
+              "886b2cc4599f5f1086a963cf98cb513693f30fcf8f8e172108418190419ab17c",
+              "677492913ff211ff828514568f8ef6b9573b9b8aef337997950f93fb9905b20e"
+            ],
+            "px": "0729d7ae77ce1096f896e90a5d8a2415d0ed8cb136c5499b38339595c715dafa",
+            "rx": "6ddc8cd26c8f38a17c6c76ef40235ccf80ac8d12de77729afca27e2a8abed853",
+            "signature": "0f3389fb7302111b987e2c2dbc9eedd1ac9eae1b3835f72b1564e6a2cfb7fa137ba0b9336bfec3b018d23014c564bf16899dd61d90bc5a5ad38c11a1a7dbb956"
+          },
+          {
+            "eventId": "signing-target-vector-event",
+            "kind": "tradelayer_dlc_oracle_announcement_v1",
+            "nonceProof": "347135a91e1ee80f6126c100f15a4db3070995aaea57b3beae25051f0dd01bcecc010eeacbaf1faa0b6bab9d8ce3993d0f5f420b5414895b79e7035e16a0e0d5",
+            "outcomeMessages": [
+              "886b2cc4599f5f1086a963cf98cb513693f30fcf8f8e172108418190419ab17c",
+              "677492913ff211ff828514568f8ef6b9573b9b8aef337997950f93fb9905b20e"
+            ],
+            "px": "94b1dbd67020711302483b99c6ca12d460722ed556232dd094e12dbba65e963c",
+            "rx": "7f1576ca4c4345be8af1538afd77d35d5523b56df3894864b844e2488b39b728",
+            "signature": "d161b2488c72782d2b77b5ae90fd8791f437b08b198fc44ca135aa05569b14cd80f8806a45a8fdacbeef66c814eb073c3c3096bda219e77f78390ec1df41400b"
+          }
+        ],
+        "transactionSet": {
+          "cetSetDigest": "406b7f090b07c7d51a3854ea53e58525044385e3ce9997101e7824e58920390f",
+          "cets": [
+            {
+              "feeSats": "670",
+              "locktime": 100,
+              "oraclePubkeys": [
+                "0141b22950fda59d7e3edea65b7d7e0b1a377b00819f72b840bf168083b53a17",
+                "0729d7ae77ce1096f896e90a5d8a2415d0ed8cb136c5499b38339595c715dafa"
+              ],
+              "outcomeMessage": "677492913ff211ff828514568f8ef6b9573b9b8aef337997950f93fb9905b20e",
+              "outputs": [
+                {
+                  "scriptPubKeyHex": "00145555555555555555555555555555555555555555",
+                  "valueSats": "58000"
+                },
+                {
+                  "scriptPubKeyHex": "00146666666666666666666666666666666666666666",
+                  "valueSats": "41000"
+                },
+                {
+                  "scriptPubKeyHex": "0014aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "valueSats": "330"
+                }
+              ],
+              "rawTxHex": "0200000001b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b70100000000feffffff0390e2000000000000160014555555555555555555555555555555555555555528a000000000000016001466666666666666666666666666666666666666664a01000000000000160014aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa64000000",
+              "txid": "7434c9db2797b2a5ccea292cefe2bda38bd85087008c7c149d6a000ba6b8e5cb",
+              "version": 2
+            },
+            {
+              "feeSats": "670",
+              "locktime": 100,
+              "oraclePubkeys": [
+                "0141b22950fda59d7e3edea65b7d7e0b1a377b00819f72b840bf168083b53a17",
+                "0729d7ae77ce1096f896e90a5d8a2415d0ed8cb136c5499b38339595c715dafa"
+              ],
+              "outcomeMessage": "886b2cc4599f5f1086a963cf98cb513693f30fcf8f8e172108418190419ab17c",
+              "outputs": [
+                {
+                  "scriptPubKeyHex": "00145555555555555555555555555555555555555555",
+                  "valueSats": "59000"
+                },
+                {
+                  "scriptPubKeyHex": "00146666666666666666666666666666666666666666",
+                  "valueSats": "40000"
+                },
+                {
+                  "scriptPubKeyHex": "0014aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "valueSats": "330"
+                }
+              ],
+              "rawTxHex": "0200000001b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b70100000000feffffff0378e60000000000001600145555555555555555555555555555555555555555409c00000000000016001466666666666666666666666666666666666666664a01000000000000160014aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa64000000",
+              "txid": "6a1839b6b7de20e4efab36be48d0811b37b32ccfe724e76326d409c56059e7d4",
+              "version": 2
+            }
+          ],
+          "feePolicy": {
+            "anchorAmountSats": "330",
+            "anchorScriptPubKeyHex": "0014aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "maxRecoveryFeeSats": "150000",
+            "maxRecoveryFeerateSatPerVb": 500,
+            "minRelayPeers": 2,
+            "strategy": "cpfp-anchor-v1",
+            "transactionVersion": 2
+          },
+          "feePolicyDigest": "96a01da36bfb6dba90e307e4994d5903b5d675e833b0c29f9f4d1a492ac79b1b",
+          "funding": {
+            "cetLeafHash": "96b07f4c218cfa9a56d2a6389137b7a0f1971361875f3d4256884c8994f55144",
+            "partyPubkeyXs": [
+              "6ff108799ba57ff60cd927b1d6cd110e938f8c2546aafa496019047f6bf37b28",
+              "94046d75efcf1173660ef37bd2036e29641c7717ee64f93dc513cd468c779734"
+            ],
+            "refundCsvBlocks": 144,
+            "refundLeafHash": "e650bb5c5e8f81ddc841c64e2b868e15892f0d97d616a92cf14f208e6b254e26",
+            "scriptPubKeyHex": "5120b9e8d1bb16d684e2d08709a501a31c4a88f8bba4f6ae3cf4d1d1c9e891cf164d",
+            "txid": "b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7",
+            "valueSats": "100000",
+            "vout": 1
+          },
+          "fundingTemplateDigest": "342efdf687dff7efd6405e97e430cf9fe5767c211fe2f844e210840daa2fd414",
+          "refund": {
+            "feeSats": "670",
+            "locktime": 200,
+            "outputs": [
+              {
+                "scriptPubKeyHex": "51207777777777777777777777777777777777777777777777777777777777777777",
+                "valueSats": "99000"
+              },
+              {
+                "scriptPubKeyHex": "0014aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "valueSats": "330"
+              }
+            ],
+            "rawTxHex": "0200000001b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b701000000009000000002b88201000000000022512077777777777777777777777777777777777777777777777777777777777777774a01000000000000160014aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac8000000",
+            "txid": "a9aa67c26ed0f7edc338d53b6c2015fb3c10dcc8e6ce2d706833e71b3b8048bd",
+            "version": 2
+          },
+          "refundTransactionDigest": "07881c1a5c16b51bf1a9576e22907c6b0502a19fa9983e5e07d83d935ae9a556",
+          "validationDigest": "140431566dcf362bdf57cbaa9d159601916927e171a8f266f0a499a26c912257"
+        }
+      }
+    },
+    {
+      "name": "oracle announcement without a nonce proof",
+      "errorContains": "wrong schema",
+      "signingContext": {
+        "cetTxid": "6a1839b6b7de20e4efab36be48d0811b37b32ccfe724e76326d409c56059e7d4",
+        "oracleAnnouncements": [
           {
             "eventId": "signing-target-vector-event",
             "kind": "tradelayer_dlc_oracle_announcement_v1",
@@ -1054,9 +1209,311 @@
               "886b2cc4599f5f1086a963cf98cb513693f30fcf8f8e172108418190419ab17c",
               "677492913ff211ff828514568f8ef6b9573b9b8aef337997950f93fb9905b20e"
             ],
+            "px": "0141b22950fda59d7e3edea65b7d7e0b1a377b00819f72b840bf168083b53a17",
+            "rx": "c7da73e9e7aea9f5f902af91676c6ab7d95de7c699cc9de467972fc44320a03b",
+            "signature": "867acbf6b2360be73c731d2b67aa79087686d00e946d1cf78cf81c1233b1c672f4bc0fe0412f1823f712186c685ca79a1c5e05cf514706aef3e5ef2a6fdb9702"
+          },
+          {
+            "eventId": "signing-target-vector-event",
+            "kind": "tradelayer_dlc_oracle_announcement_v1",
+            "nonceProof": "b6104ae74dd885ebfa081fab0094bfa37c34cdca4df06c8b9c5a17d987878efa2208257cf618152f27cf8f53a25ed7ab1c6a5a01ed7136353e7749d5610a2662",
+            "outcomeMessages": [
+              "886b2cc4599f5f1086a963cf98cb513693f30fcf8f8e172108418190419ab17c",
+              "677492913ff211ff828514568f8ef6b9573b9b8aef337997950f93fb9905b20e"
+            ],
             "px": "0729d7ae77ce1096f896e90a5d8a2415d0ed8cb136c5499b38339595c715dafa",
-            "rx": "a2836e0250fa8c0bd4b8427a23f105fbc8e24c41ae73b985369651ec14bd37ee",
-            "signature": "d5cfac1b0df19a0926b3cc006d1c7a84c258bb2472aa6ab452bc8fdf5307e8d75501ef475358f97d85f66d50348e5fca0e615971389d765927ee6fe9215524d9"
+            "rx": "6ddc8cd26c8f38a17c6c76ef40235ccf80ac8d12de77729afca27e2a8abed853",
+            "signature": "0f3389fb7302111b987e2c2dbc9eedd1ac9eae1b3835f72b1564e6a2cfb7fa137ba0b9336bfec3b018d23014c564bf16899dd61d90bc5a5ad38c11a1a7dbb956"
+          },
+          {
+            "eventId": "signing-target-vector-event",
+            "kind": "tradelayer_dlc_oracle_announcement_v1",
+            "nonceProof": "347135a91e1ee80f6126c100f15a4db3070995aaea57b3beae25051f0dd01bcecc010eeacbaf1faa0b6bab9d8ce3993d0f5f420b5414895b79e7035e16a0e0d5",
+            "outcomeMessages": [
+              "886b2cc4599f5f1086a963cf98cb513693f30fcf8f8e172108418190419ab17c",
+              "677492913ff211ff828514568f8ef6b9573b9b8aef337997950f93fb9905b20e"
+            ],
+            "px": "94b1dbd67020711302483b99c6ca12d460722ed556232dd094e12dbba65e963c",
+            "rx": "7f1576ca4c4345be8af1538afd77d35d5523b56df3894864b844e2488b39b728",
+            "signature": "d161b2488c72782d2b77b5ae90fd8791f437b08b198fc44ca135aa05569b14cd80f8806a45a8fdacbeef66c814eb073c3c3096bda219e77f78390ec1df41400b"
+          }
+        ],
+        "transactionSet": {
+          "cetSetDigest": "406b7f090b07c7d51a3854ea53e58525044385e3ce9997101e7824e58920390f",
+          "cets": [
+            {
+              "feeSats": "670",
+              "locktime": 100,
+              "oraclePubkeys": [
+                "0141b22950fda59d7e3edea65b7d7e0b1a377b00819f72b840bf168083b53a17",
+                "0729d7ae77ce1096f896e90a5d8a2415d0ed8cb136c5499b38339595c715dafa"
+              ],
+              "outcomeMessage": "677492913ff211ff828514568f8ef6b9573b9b8aef337997950f93fb9905b20e",
+              "outputs": [
+                {
+                  "scriptPubKeyHex": "00145555555555555555555555555555555555555555",
+                  "valueSats": "58000"
+                },
+                {
+                  "scriptPubKeyHex": "00146666666666666666666666666666666666666666",
+                  "valueSats": "41000"
+                },
+                {
+                  "scriptPubKeyHex": "0014aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "valueSats": "330"
+                }
+              ],
+              "rawTxHex": "0200000001b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b70100000000feffffff0390e2000000000000160014555555555555555555555555555555555555555528a000000000000016001466666666666666666666666666666666666666664a01000000000000160014aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa64000000",
+              "txid": "7434c9db2797b2a5ccea292cefe2bda38bd85087008c7c149d6a000ba6b8e5cb",
+              "version": 2
+            },
+            {
+              "feeSats": "670",
+              "locktime": 100,
+              "oraclePubkeys": [
+                "0141b22950fda59d7e3edea65b7d7e0b1a377b00819f72b840bf168083b53a17",
+                "0729d7ae77ce1096f896e90a5d8a2415d0ed8cb136c5499b38339595c715dafa"
+              ],
+              "outcomeMessage": "886b2cc4599f5f1086a963cf98cb513693f30fcf8f8e172108418190419ab17c",
+              "outputs": [
+                {
+                  "scriptPubKeyHex": "00145555555555555555555555555555555555555555",
+                  "valueSats": "59000"
+                },
+                {
+                  "scriptPubKeyHex": "00146666666666666666666666666666666666666666",
+                  "valueSats": "40000"
+                },
+                {
+                  "scriptPubKeyHex": "0014aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "valueSats": "330"
+                }
+              ],
+              "rawTxHex": "0200000001b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b70100000000feffffff0378e60000000000001600145555555555555555555555555555555555555555409c00000000000016001466666666666666666666666666666666666666664a01000000000000160014aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa64000000",
+              "txid": "6a1839b6b7de20e4efab36be48d0811b37b32ccfe724e76326d409c56059e7d4",
+              "version": 2
+            }
+          ],
+          "feePolicy": {
+            "anchorAmountSats": "330",
+            "anchorScriptPubKeyHex": "0014aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "maxRecoveryFeeSats": "150000",
+            "maxRecoveryFeerateSatPerVb": 500,
+            "minRelayPeers": 2,
+            "strategy": "cpfp-anchor-v1",
+            "transactionVersion": 2
+          },
+          "feePolicyDigest": "96a01da36bfb6dba90e307e4994d5903b5d675e833b0c29f9f4d1a492ac79b1b",
+          "funding": {
+            "cetLeafHash": "96b07f4c218cfa9a56d2a6389137b7a0f1971361875f3d4256884c8994f55144",
+            "partyPubkeyXs": [
+              "6ff108799ba57ff60cd927b1d6cd110e938f8c2546aafa496019047f6bf37b28",
+              "94046d75efcf1173660ef37bd2036e29641c7717ee64f93dc513cd468c779734"
+            ],
+            "refundCsvBlocks": 144,
+            "refundLeafHash": "e650bb5c5e8f81ddc841c64e2b868e15892f0d97d616a92cf14f208e6b254e26",
+            "scriptPubKeyHex": "5120b9e8d1bb16d684e2d08709a501a31c4a88f8bba4f6ae3cf4d1d1c9e891cf164d",
+            "txid": "b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7",
+            "valueSats": "100000",
+            "vout": 1
+          },
+          "fundingTemplateDigest": "342efdf687dff7efd6405e97e430cf9fe5767c211fe2f844e210840daa2fd414",
+          "refund": {
+            "feeSats": "670",
+            "locktime": 200,
+            "outputs": [
+              {
+                "scriptPubKeyHex": "51207777777777777777777777777777777777777777777777777777777777777777",
+                "valueSats": "99000"
+              },
+              {
+                "scriptPubKeyHex": "0014aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "valueSats": "330"
+              }
+            ],
+            "rawTxHex": "0200000001b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b701000000009000000002b88201000000000022512077777777777777777777777777777777777777777777777777777777777777774a01000000000000160014aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac8000000",
+            "txid": "a9aa67c26ed0f7edc338d53b6c2015fb3c10dcc8e6ce2d706833e71b3b8048bd",
+            "version": 2
+          },
+          "refundTransactionDigest": "07881c1a5c16b51bf1a9576e22907c6b0502a19fa9983e5e07d83d935ae9a556",
+          "validationDigest": "140431566dcf362bdf57cbaa9d159601916927e171a8f266f0a499a26c912257"
+        }
+      }
+    },
+    {
+      "name": "oracle announcement with an altered nonce proof",
+      "errorContains": "nonce proof does not verify",
+      "signingContext": {
+        "cetTxid": "6a1839b6b7de20e4efab36be48d0811b37b32ccfe724e76326d409c56059e7d4",
+        "oracleAnnouncements": [
+          {
+            "eventId": "signing-target-vector-event",
+            "kind": "tradelayer_dlc_oracle_announcement_v1",
+            "nonceProof": "e1cd7fc9b3b74268ed7e57c6a3e0a04fc82dd0314c4f1723cbc97a82b70d621968d1ffc187f71b2b6cb62e3942d3469623851594ae593cee49058b5e21736640",
+            "outcomeMessages": [
+              "886b2cc4599f5f1086a963cf98cb513693f30fcf8f8e172108418190419ab17c",
+              "677492913ff211ff828514568f8ef6b9573b9b8aef337997950f93fb9905b20e"
+            ],
+            "px": "0141b22950fda59d7e3edea65b7d7e0b1a377b00819f72b840bf168083b53a17",
+            "rx": "c7da73e9e7aea9f5f902af91676c6ab7d95de7c699cc9de467972fc44320a03b",
+            "signature": "867acbf6b2360be73c731d2b67aa79087686d00e946d1cf78cf81c1233b1c672f4bc0fe0412f1823f712186c685ca79a1c5e05cf514706aef3e5ef2a6fdb9702"
+          },
+          {
+            "eventId": "signing-target-vector-event",
+            "kind": "tradelayer_dlc_oracle_announcement_v1",
+            "nonceProof": "b6104ae74dd885ebfa081fab0094bfa37c34cdca4df06c8b9c5a17d987878efa2208257cf618152f27cf8f53a25ed7ab1c6a5a01ed7136353e7749d5610a2662",
+            "outcomeMessages": [
+              "886b2cc4599f5f1086a963cf98cb513693f30fcf8f8e172108418190419ab17c",
+              "677492913ff211ff828514568f8ef6b9573b9b8aef337997950f93fb9905b20e"
+            ],
+            "px": "0729d7ae77ce1096f896e90a5d8a2415d0ed8cb136c5499b38339595c715dafa",
+            "rx": "6ddc8cd26c8f38a17c6c76ef40235ccf80ac8d12de77729afca27e2a8abed853",
+            "signature": "0f3389fb7302111b987e2c2dbc9eedd1ac9eae1b3835f72b1564e6a2cfb7fa137ba0b9336bfec3b018d23014c564bf16899dd61d90bc5a5ad38c11a1a7dbb956"
+          },
+          {
+            "eventId": "signing-target-vector-event",
+            "kind": "tradelayer_dlc_oracle_announcement_v1",
+            "nonceProof": "347135a91e1ee80f6126c100f15a4db3070995aaea57b3beae25051f0dd01bcecc010eeacbaf1faa0b6bab9d8ce3993d0f5f420b5414895b79e7035e16a0e0d5",
+            "outcomeMessages": [
+              "886b2cc4599f5f1086a963cf98cb513693f30fcf8f8e172108418190419ab17c",
+              "677492913ff211ff828514568f8ef6b9573b9b8aef337997950f93fb9905b20e"
+            ],
+            "px": "94b1dbd67020711302483b99c6ca12d460722ed556232dd094e12dbba65e963c",
+            "rx": "7f1576ca4c4345be8af1538afd77d35d5523b56df3894864b844e2488b39b728",
+            "signature": "d161b2488c72782d2b77b5ae90fd8791f437b08b198fc44ca135aa05569b14cd80f8806a45a8fdacbeef66c814eb073c3c3096bda219e77f78390ec1df41400b"
+          }
+        ],
+        "transactionSet": {
+          "cetSetDigest": "406b7f090b07c7d51a3854ea53e58525044385e3ce9997101e7824e58920390f",
+          "cets": [
+            {
+              "feeSats": "670",
+              "locktime": 100,
+              "oraclePubkeys": [
+                "0141b22950fda59d7e3edea65b7d7e0b1a377b00819f72b840bf168083b53a17",
+                "0729d7ae77ce1096f896e90a5d8a2415d0ed8cb136c5499b38339595c715dafa"
+              ],
+              "outcomeMessage": "677492913ff211ff828514568f8ef6b9573b9b8aef337997950f93fb9905b20e",
+              "outputs": [
+                {
+                  "scriptPubKeyHex": "00145555555555555555555555555555555555555555",
+                  "valueSats": "58000"
+                },
+                {
+                  "scriptPubKeyHex": "00146666666666666666666666666666666666666666",
+                  "valueSats": "41000"
+                },
+                {
+                  "scriptPubKeyHex": "0014aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "valueSats": "330"
+                }
+              ],
+              "rawTxHex": "0200000001b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b70100000000feffffff0390e2000000000000160014555555555555555555555555555555555555555528a000000000000016001466666666666666666666666666666666666666664a01000000000000160014aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa64000000",
+              "txid": "7434c9db2797b2a5ccea292cefe2bda38bd85087008c7c149d6a000ba6b8e5cb",
+              "version": 2
+            },
+            {
+              "feeSats": "670",
+              "locktime": 100,
+              "oraclePubkeys": [
+                "0141b22950fda59d7e3edea65b7d7e0b1a377b00819f72b840bf168083b53a17",
+                "0729d7ae77ce1096f896e90a5d8a2415d0ed8cb136c5499b38339595c715dafa"
+              ],
+              "outcomeMessage": "886b2cc4599f5f1086a963cf98cb513693f30fcf8f8e172108418190419ab17c",
+              "outputs": [
+                {
+                  "scriptPubKeyHex": "00145555555555555555555555555555555555555555",
+                  "valueSats": "59000"
+                },
+                {
+                  "scriptPubKeyHex": "00146666666666666666666666666666666666666666",
+                  "valueSats": "40000"
+                },
+                {
+                  "scriptPubKeyHex": "0014aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "valueSats": "330"
+                }
+              ],
+              "rawTxHex": "0200000001b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b70100000000feffffff0378e60000000000001600145555555555555555555555555555555555555555409c00000000000016001466666666666666666666666666666666666666664a01000000000000160014aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa64000000",
+              "txid": "6a1839b6b7de20e4efab36be48d0811b37b32ccfe724e76326d409c56059e7d4",
+              "version": 2
+            }
+          ],
+          "feePolicy": {
+            "anchorAmountSats": "330",
+            "anchorScriptPubKeyHex": "0014aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "maxRecoveryFeeSats": "150000",
+            "maxRecoveryFeerateSatPerVb": 500,
+            "minRelayPeers": 2,
+            "strategy": "cpfp-anchor-v1",
+            "transactionVersion": 2
+          },
+          "feePolicyDigest": "96a01da36bfb6dba90e307e4994d5903b5d675e833b0c29f9f4d1a492ac79b1b",
+          "funding": {
+            "cetLeafHash": "96b07f4c218cfa9a56d2a6389137b7a0f1971361875f3d4256884c8994f55144",
+            "partyPubkeyXs": [
+              "6ff108799ba57ff60cd927b1d6cd110e938f8c2546aafa496019047f6bf37b28",
+              "94046d75efcf1173660ef37bd2036e29641c7717ee64f93dc513cd468c779734"
+            ],
+            "refundCsvBlocks": 144,
+            "refundLeafHash": "e650bb5c5e8f81ddc841c64e2b868e15892f0d97d616a92cf14f208e6b254e26",
+            "scriptPubKeyHex": "5120b9e8d1bb16d684e2d08709a501a31c4a88f8bba4f6ae3cf4d1d1c9e891cf164d",
+            "txid": "b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7",
+            "valueSats": "100000",
+            "vout": 1
+          },
+          "fundingTemplateDigest": "342efdf687dff7efd6405e97e430cf9fe5767c211fe2f844e210840daa2fd414",
+          "refund": {
+            "feeSats": "670",
+            "locktime": 200,
+            "outputs": [
+              {
+                "scriptPubKeyHex": "51207777777777777777777777777777777777777777777777777777777777777777",
+                "valueSats": "99000"
+              },
+              {
+                "scriptPubKeyHex": "0014aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "valueSats": "330"
+              }
+            ],
+            "rawTxHex": "0200000001b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b701000000009000000002b88201000000000022512077777777777777777777777777777777777777777777777777777777777777774a01000000000000160014aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac8000000",
+            "txid": "a9aa67c26ed0f7edc338d53b6c2015fb3c10dcc8e6ce2d706833e71b3b8048bd",
+            "version": 2
+          },
+          "refundTransactionDigest": "07881c1a5c16b51bf1a9576e22907c6b0502a19fa9983e5e07d83d935ae9a556",
+          "validationDigest": "140431566dcf362bdf57cbaa9d159601916927e171a8f266f0a499a26c912257"
+        }
+      }
+    },
+    {
+      "name": "rogue nonce chosen from another oracle outcome point",
+      "errorContains": "nonce proof does not verify",
+      "signingContext": {
+        "cetTxid": "6a1839b6b7de20e4efab36be48d0811b37b32ccfe724e76326d409c56059e7d4",
+        "oracleAnnouncements": [
+          {
+            "eventId": "signing-target-vector-event",
+            "kind": "tradelayer_dlc_oracle_announcement_v1",
+            "nonceProof": "e1cd7fc9b3b74268ed7e57c6a3e0a04fc82dd0314c4f1723cbc97a82b70d621968d1ffc187f71b2b6cb62e3942d3469623851594ae593cee49058b5e2173664f",
+            "outcomeMessages": [
+              "886b2cc4599f5f1086a963cf98cb513693f30fcf8f8e172108418190419ab17c",
+              "677492913ff211ff828514568f8ef6b9573b9b8aef337997950f93fb9905b20e"
+            ],
+            "px": "0141b22950fda59d7e3edea65b7d7e0b1a377b00819f72b840bf168083b53a17",
+            "rx": "c7da73e9e7aea9f5f902af91676c6ab7d95de7c699cc9de467972fc44320a03b",
+            "signature": "867acbf6b2360be73c731d2b67aa79087686d00e946d1cf78cf81c1233b1c672f4bc0fe0412f1823f712186c685ca79a1c5e05cf514706aef3e5ef2a6fdb9702"
+          },
+          {
+            "eventId": "signing-target-vector-event",
+            "kind": "tradelayer_dlc_oracle_announcement_v1",
+            "nonceProof": "b6104ae74dd885ebfa081fab0094bfa37c34cdca4df06c8b9c5a17d987878efa2208257cf618152f27cf8f53a25ed7ab1c6a5a01ed7136353e7749d5610a2662",
+            "outcomeMessages": [
+              "886b2cc4599f5f1086a963cf98cb513693f30fcf8f8e172108418190419ab17c",
+              "677492913ff211ff828514568f8ef6b9573b9b8aef337997950f93fb9905b20e"
+            ],
+            "px": "0729d7ae77ce1096f896e90a5d8a2415d0ed8cb136c5499b38339595c715dafa",
+            "rx": "6ddc8cd26c8f38a17c6c76ef40235ccf80ac8d12de77729afca27e2a8abed853",
+            "signature": "0f3389fb7302111b987e2c2dbc9eedd1ac9eae1b3835f72b1564e6a2cfb7fa137ba0b9336bfec3b018d23014c564bf16899dd61d90bc5a5ad38c11a1a7dbb956"
           },
           {
             "eventId": "signing-target-vector-event",
@@ -1066,8 +1523,9 @@
               "677492913ff211ff828514568f8ef6b9573b9b8aef337997950f93fb9905b20e"
             ],
             "px": "94b1dbd67020711302483b99c6ca12d460722ed556232dd094e12dbba65e963c",
-            "rx": "494f6782f36180cdf5527e510bfedfd71a22ca33b2185ef55422aea1e2b2e96a",
-            "signature": "1b45b40d8174247bc04d0546be60531ccda117561aadbc1ae6a335733908c64edf572fc70a5f7e683211a7283428d936ec8d26615c3b545a2ae79bb5764ec22d"
+            "rx": "6998b1468e4b16189d2668630997cdd85cb01c9ea7aa355e44e444446b2538b9",
+            "signature": "c3d633b4404810a95b9cc507510c92e350ef0e7efae38449e5115d80307e514caf8f8c1ea399f825733b812d7017d798f26ee559455b74a5eb2bc03ecc1e6ec1",
+            "nonceProof": "146585a38a00603dc7dbccff4ff9e9584e8c405b0bd43a1d647aabde5b29893da1c2dfce1d26bb8af8617c7f018b542cd391957e2d48077df70b3b0a1706f033"
           }
         ],
         "transactionSet": {
@@ -1181,35 +1639,38 @@
           {
             "eventId": "signing-target-vector-event",
             "kind": "tradelayer_dlc_oracle_announcement_v1",
+            "nonceProof": "e1cd7fc9b3b74268ed7e57c6a3e0a04fc82dd0314c4f1723cbc97a82b70d621968d1ffc187f71b2b6cb62e3942d3469623851594ae593cee49058b5e2173664f",
             "outcomeMessages": [
               "886b2cc4599f5f1086a963cf98cb513693f30fcf8f8e172108418190419ab17c",
               "677492913ff211ff828514568f8ef6b9573b9b8aef337997950f93fb9905b20e"
             ],
             "px": "0141b22950fda59d7e3edea65b7d7e0b1a377b00819f72b840bf168083b53a17",
-            "rx": "8a77298326cf6895863848094c6065f0a3e8596e6eaf6d2fa7337e33fc46270e",
-            "signature": "1e18a04d3cbccd913af9e3bf2909e49821692f61f363c45b24db4e2d4650018d471eafa2665842035dae037045f41c533f55afcafad1782c42eeb03031a7cc7f"
+            "rx": "c7da73e9e7aea9f5f902af91676c6ab7d95de7c699cc9de467972fc44320a03b",
+            "signature": "867acbf6b2360be73c731d2b67aa79087686d00e946d1cf78cf81c1233b1c672f4bc0fe0412f1823f712186c685ca79a1c5e05cf514706aef3e5ef2a6fdb9702"
           },
           {
             "eventId": "signing-target-vector-event",
             "kind": "tradelayer_dlc_oracle_announcement_v1",
+            "nonceProof": "b6104ae74dd885ebfa081fab0094bfa37c34cdca4df06c8b9c5a17d987878efa2208257cf618152f27cf8f53a25ed7ab1c6a5a01ed7136353e7749d5610a2662",
             "outcomeMessages": [
               "886b2cc4599f5f1086a963cf98cb513693f30fcf8f8e172108418190419ab17c",
               "677492913ff211ff828514568f8ef6b9573b9b8aef337997950f93fb9905b20e"
             ],
             "px": "0729d7ae77ce1096f896e90a5d8a2415d0ed8cb136c5499b38339595c715dafa",
-            "rx": "a2836e0250fa8c0bd4b8427a23f105fbc8e24c41ae73b985369651ec14bd37ee",
-            "signature": "d5cfac1b0df19a0926b3cc006d1c7a84c258bb2472aa6ab452bc8fdf5307e8d75501ef475358f97d85f66d50348e5fca0e615971389d765927ee6fe9215524d9"
+            "rx": "6ddc8cd26c8f38a17c6c76ef40235ccf80ac8d12de77729afca27e2a8abed853",
+            "signature": "0f3389fb7302111b987e2c2dbc9eedd1ac9eae1b3835f72b1564e6a2cfb7fa137ba0b9336bfec3b018d23014c564bf16899dd61d90bc5a5ad38c11a1a7dbb956"
           },
           {
             "eventId": "signing-target-vector-event",
             "kind": "tradelayer_dlc_oracle_announcement_v1",
+            "nonceProof": "347135a91e1ee80f6126c100f15a4db3070995aaea57b3beae25051f0dd01bcecc010eeacbaf1faa0b6bab9d8ce3993d0f5f420b5414895b79e7035e16a0e0d5",
             "outcomeMessages": [
               "886b2cc4599f5f1086a963cf98cb513693f30fcf8f8e172108418190419ab17c",
               "677492913ff211ff828514568f8ef6b9573b9b8aef337997950f93fb9905b20e"
             ],
             "px": "94b1dbd67020711302483b99c6ca12d460722ed556232dd094e12dbba65e963c",
-            "rx": "494f6782f36180cdf5527e510bfedfd71a22ca33b2185ef55422aea1e2b2e96a",
-            "signature": "1b45b40d8174247bc04d0546be60531ccda117561aadbc1ae6a335733908c64edf572fc70a5f7e683211a7283428d936ec8d26615c3b545a2ae79bb5764ec22d"
+            "rx": "7f1576ca4c4345be8af1538afd77d35d5523b56df3894864b844e2488b39b728",
+            "signature": "d161b2488c72782d2b77b5ae90fd8791f437b08b198fc44ca135aa05569b14cd80f8806a45a8fdacbeef66c814eb073c3c3096bda219e77f78390ec1df41400b"
           }
         ],
         "transactionSet": {
@@ -1323,35 +1784,38 @@
           {
             "eventId": "signing-target-vector-event",
             "kind": "tradelayer_dlc_oracle_announcement_v1",
+            "nonceProof": "e1cd7fc9b3b74268ed7e57c6a3e0a04fc82dd0314c4f1723cbc97a82b70d621968d1ffc187f71b2b6cb62e3942d3469623851594ae593cee49058b5e2173664f",
             "outcomeMessages": [
               "886b2cc4599f5f1086a963cf98cb513693f30fcf8f8e172108418190419ab17c",
               "677492913ff211ff828514568f8ef6b9573b9b8aef337997950f93fb9905b20e"
             ],
             "px": "0141b22950fda59d7e3edea65b7d7e0b1a377b00819f72b840bf168083b53a17",
-            "rx": "8a77298326cf6895863848094c6065f0a3e8596e6eaf6d2fa7337e33fc46270e",
-            "signature": "1e18a04d3cbccd913af9e3bf2909e49821692f61f363c45b24db4e2d4650018d471eafa2665842035dae037045f41c533f55afcafad1782c42eeb03031a7cc7f"
+            "rx": "c7da73e9e7aea9f5f902af91676c6ab7d95de7c699cc9de467972fc44320a03b",
+            "signature": "867acbf6b2360be73c731d2b67aa79087686d00e946d1cf78cf81c1233b1c672f4bc0fe0412f1823f712186c685ca79a1c5e05cf514706aef3e5ef2a6fdb9702"
           },
           {
             "eventId": "signing-target-vector-event",
             "kind": "tradelayer_dlc_oracle_announcement_v1",
+            "nonceProof": "b6104ae74dd885ebfa081fab0094bfa37c34cdca4df06c8b9c5a17d987878efa2208257cf618152f27cf8f53a25ed7ab1c6a5a01ed7136353e7749d5610a2662",
             "outcomeMessages": [
               "886b2cc4599f5f1086a963cf98cb513693f30fcf8f8e172108418190419ab17c",
               "677492913ff211ff828514568f8ef6b9573b9b8aef337997950f93fb9905b20e"
             ],
             "px": "0729d7ae77ce1096f896e90a5d8a2415d0ed8cb136c5499b38339595c715dafa",
-            "rx": "a2836e0250fa8c0bd4b8427a23f105fbc8e24c41ae73b985369651ec14bd37ee",
-            "signature": "d5cfac1b0df19a0926b3cc006d1c7a84c258bb2472aa6ab452bc8fdf5307e8d75501ef475358f97d85f66d50348e5fca0e615971389d765927ee6fe9215524d9"
+            "rx": "6ddc8cd26c8f38a17c6c76ef40235ccf80ac8d12de77729afca27e2a8abed853",
+            "signature": "0f3389fb7302111b987e2c2dbc9eedd1ac9eae1b3835f72b1564e6a2cfb7fa137ba0b9336bfec3b018d23014c564bf16899dd61d90bc5a5ad38c11a1a7dbb956"
           },
           {
             "eventId": "signing-target-vector-event",
             "kind": "tradelayer_dlc_oracle_announcement_v1",
+            "nonceProof": "347135a91e1ee80f6126c100f15a4db3070995aaea57b3beae25051f0dd01bcecc010eeacbaf1faa0b6bab9d8ce3993d0f5f420b5414895b79e7035e16a0e0d5",
             "outcomeMessages": [
               "886b2cc4599f5f1086a963cf98cb513693f30fcf8f8e172108418190419ab17c",
               "677492913ff211ff828514568f8ef6b9573b9b8aef337997950f93fb9905b20e"
             ],
             "px": "94b1dbd67020711302483b99c6ca12d460722ed556232dd094e12dbba65e963c",
-            "rx": "494f6782f36180cdf5527e510bfedfd71a22ca33b2185ef55422aea1e2b2e96a",
-            "signature": "1b45b40d8174247bc04d0546be60531ccda117561aadbc1ae6a335733908c64edf572fc70a5f7e683211a7283428d936ec8d26615c3b545a2ae79bb5764ec22d"
+            "rx": "7f1576ca4c4345be8af1538afd77d35d5523b56df3894864b844e2488b39b728",
+            "signature": "d161b2488c72782d2b77b5ae90fd8791f437b08b198fc44ca135aa05569b14cd80f8806a45a8fdacbeef66c814eb073c3c3096bda219e77f78390ec1df41400b"
           }
         ],
         "transactionSet": {
