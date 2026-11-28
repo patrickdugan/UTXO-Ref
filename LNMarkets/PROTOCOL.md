@@ -70,7 +70,10 @@ produce the same plan digest.
 
 All three possible two-key subsets are represented in the CET set. An oracle
 can be absent without preventing completion by the remaining pair.
-Authenticated announcements prove control of pinned keys. Operational
+Each announcement is signed by its pinned key and carries a second
+signature under its nonce point, which proves the oracle knows that nonce.
+Without the second signature one oracle announcing last could choose a
+nonce that lets it complete a two-oracle CET alone. Operational
 independence and truthful prices require separate deployment arrangements.
 The default fixture controls all oracle keys in one process.
 
@@ -98,7 +101,7 @@ validators.
 | CET maturity | `nLockTime = maturityHeight`; BIP68-disabled, non-final sequence |
 | Subset identity | Distinct sequence for each CET, preserving outputs and avoiding duplicate txids |
 | Refund input | Same outpoint; `nSequence = refundCsvBlocks`; both signatures already present |
-| Refund absolute lock | `nLockTime = refundHeight` |
+| Refund absolute lock | `nLockTime = refundHeight`, at least 12 blocks after `maturityHeight` |
 | Exit outputs | Ordered trader payout, maker payout, then committed anchor |
 | Exit miner fee | Exact `settlementFeeSats` |
 | Recovery policy | `cpfp-anchor-v1`, additional fee cap 10,000 sats, feerate cap 50 sat/vB, relay quorum 2 |

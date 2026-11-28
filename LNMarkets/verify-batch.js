@@ -3,6 +3,7 @@
 
 const { createHash } = require('node:crypto');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { readBoundedJson } = require('./restore');
@@ -13,6 +14,7 @@ const tag = Buffer.from(sha256('UTXORef/LNMarkets/bitcoin-regtest/lnmarkets/v1/s
 const expectedDomain = sha256(Buffer.concat([tag, tag, Buffer.from('co-signed-batch-proposal-certificate')]));
 const HEX32 = /^[0-9a-f]{64}$/;
 const EPOCH = /^[1-9][0-9]{0,19}$/;
+const MAX_EPOCH = 0xffffffffffffffffn;
 const MIB = 1024 * 1024;
 
 function fileDigest(filename, maxBytes) {
@@ -59,6 +61,10 @@ function verifyJournal(bytes, policy) {
   return {
     epoch,
     rowCount,
+    evaluationHeight,
+    validUntilHeight,
+    observedHeight: policy.observedHeight,
+    acceptedContractsRoot: bytes.subarray(92, 124).toString('hex'),
     batchId: bytes.subarray(48, 80).toString('hex'),
     previousRoot: policy.currentNullifierRoot,
     proposedRoot: bytes.subarray(156, 188).toString('hex'),
@@ -67,14 +73,15 @@ function verifyJournal(bytes, policy) {
   };
 }
 
-function verifyBatchProof({ journalPath, proofPath, reportPath, policy: inputPolicy }) {
+// `run` exists for tests that have no verifier binary; the CLI never sets it.
+function verifyBatchProof({ journalPath, proofPath, reportPath, policy: inputPolicy, run = spawnSync }) {
   const policy = canonicalize(inputPolicy);
   const { network, hostExecutable, hostSha256, expectedJournalSha256, currentNullifierRoot, expectedEpoch, outputCount } = policy;
   if (network !== 'bitcoin-regtest' ||
       typeof hostExecutable !== 'string' || !path.isAbsolute(hostExecutable) ||
       ![hostSha256, expectedJournalSha256, currentNullifierRoot]
         .every((value) => typeof value === 'string' && HEX32.test(value)) ||
-      typeof expectedEpoch !== 'string' || !EPOCH.test(expectedEpoch) ||
+      typeof expectedEpoch !== 'string' || !EPOCH.test(expectedEpoch) || BigInt(expectedEpoch) > MAX_EPOCH ||
       !Number.isSafeInteger(outputCount) || outputCount < 3 || outputCount > 96) {
     throw new Error('trusted regtest policy must pin the Nova verifier, layout, journal, epoch and live authorization root');
   }
@@ -90,18 +97,29 @@ function verifyBatchProof({ journalPath, proofPath, reportPath, policy: inputPol
   } finally {
     fs.closeSync(journalFd);
   }
-  if (fileDigest(hostExecutable, 256 * MIB) !== hostSha256) {
-    throw new Error('local Nova verifier binary differs from its approval pin');
-  }
   const proofNames = ['authorization', 'curve', 'nullifier'];
   const proofs = proofNames.map((name) => path.resolve(proofPath, name + '.bin'));
   const digests = proofs.map((filename) => fileDigest(filename, 64 * MIB));
-  const result = spawnSync(hostExecutable, [
-    path.resolve(journalPath), String(outputCount), ...proofs
-  ], {
-    encoding: 'utf8', timeout: 15 * 60_000, maxBuffer: MIB, windowsHide: true,
-    env: { ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}) }
-  });
+  // Run a private copy and pin the copy. Hashing the configured path and then
+  // spawning that path would let whoever can write it swap the binary after
+  // the check. The copy lives in a directory only this user can enter.
+  const runDirectory = fs.mkdtempSync(path.join(os.tmpdir(), 'lnm-nova-verify-'));
+  let result;
+  try {
+    if (process.platform !== 'win32') fs.chmodSync(runDirectory, 0o700);
+    const pinned = path.join(runDirectory, 'verifier' + path.extname(hostExecutable));
+    fs.copyFileSync(hostExecutable, pinned, fs.constants.COPYFILE_EXCL);
+    if (process.platform !== 'win32') fs.chmodSync(pinned, 0o500);
+    if (fileDigest(pinned, 256 * MIB) !== hostSha256) {
+      throw new Error('local Nova verifier binary differs from its approval pin');
+    }
+    result = run(pinned, [path.resolve(journalPath), String(outputCount), ...proofs], {
+      encoding: 'utf8', timeout: 15 * 60_000, maxBuffer: MIB, windowsHide: true,
+      env: { ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}) }
+    });
+  } finally {
+    fs.rmSync(runDirectory, { recursive: true, force: true });
+  }
   if (result.error) throw result.error;
   if (result.status !== 0) throw new Error('pinned Nova verifier rejected the proof set: ' + result.stderr.trim());
   const report = JSON.parse(result.stdout);

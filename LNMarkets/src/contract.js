@@ -11,6 +11,11 @@ const KIND = 'lnmarkets_bounded_inverse_plan_v1';
 const MAX_MONEY = 21000000n * 100000000n;
 const SATS_PER_BTC = 100000000n;
 const MAX_OUTCOMES = 9;
+// Both parties hold a signed refund from setup. It pays each side its own
+// collateral whatever the oracles said, so it must not become valid while
+// the winner still needs attestations and a confirmed CET. This is a floor;
+// a wallet policy may require more.
+const MIN_REFUND_GAP_BLOCKS = 12;
 const PLAN_DOMAIN = 'UTXORef/LNMarkets/bounded-inverse-plan/v1';
 const OUTCOME_DOMAIN = 'UTXORef/LNMarkets/price-outcome/v1';
 const TERMS_KEYS = Object.freeze([
@@ -118,7 +123,7 @@ function normalizeTerms(input) {
   // Both absolute locktimes use Bitcoin block heights. Crossing 500,000,000
   // would reinterpret the value as a timestamp and change the contract.
   integer(terms.maturityHeight, 'maturityHeight', 1, 499999999);
-  integer(terms.refundHeight, 'refundHeight', terms.maturityHeight + 1, 499999999);
+  integer(terms.refundHeight, 'refundHeight', terms.maturityHeight + MIN_REFUND_GAP_BLOCKS, 499999999);
   identifier(terms.oracleEventId, 'oracleEventId', 256);
   if (!Array.isArray(terms.settlementPricesUsdCents) || terms.settlementPricesUsdCents.length < 1 ||
       terms.settlementPricesUsdCents.length > MAX_OUTCOMES) {
@@ -189,4 +194,4 @@ function validateContractPlan(input) {
   return rebuilt;
 }
 
-module.exports = { KIND, MAX_MONEY, MAX_OUTCOMES, canonicalJson, buildContractPlan, validateContractPlan };
+module.exports = { KIND, MAX_MONEY, MAX_OUTCOMES, MIN_REFUND_GAP_BLOCKS, canonicalJson, buildContractPlan, validateContractPlan };

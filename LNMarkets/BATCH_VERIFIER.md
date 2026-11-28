@@ -28,14 +28,18 @@ The statement commits one agreed **unsigned** settlement proposal for
    paths for sequential insertions. Canonical ordering is by displayed txid
    and then numeric vout. Each funding UTXO supplies one input. Identical
    payout scripts aggregate into one output, and the largest participating
-   maturity height becomes the transaction locktime.
+   maturity height becomes the transaction locktime. `prepareBatch` refuses
+   a window whose last height is within six blocks of any row's refund
+   height, because each row's signed refund conflicts with the batch
+   transaction. The Nova circuit and the pinned native statement do not
+   constrain this; a venue checks it against its accepted contracts.
 4. Trader and maker supply BIP340 signatures on their summary and new
    consent signatures binding the entire batch context, including the
    unsigned transaction and old/new authorization roots. Both selected
    oracles separately sign the batch statement using its `oracleDigest`. Existing
-   DLC attestations are scalars for committed nonces in a different message
-   domain. They must be checked at export and cannot serve as the new oracle
-   signature. The fixture signs both envelopes using its public test keys.
+   DLC attestations are scalars for committed nonces over a tagged form of
+   the outcome message. They must be checked at export and cannot serve as
+   the new oracle signature. The fixture signs both envelopes using its public test keys.
 5. `batch.assembleWitness` checks all six signatures per row, fixes their
    order, and encodes the private witness. The adapter also computes the
    exact 276-byte public journal for independent retention and comparison
@@ -277,8 +281,12 @@ cargo run --locked --release --manifest-path "$manifest" --bin lnm-nova-verify -
 
 The venue-facing `verify-batch.js` wrapper pins the absolute Nova verifier
 path and its SHA-256, the journal SHA-256, output count, expected epoch,
-current nullifier root and observed block height. It checks the verifier's
-receipt covers the three exact proof files before writing its own receipt.
+current nullifier root and observed block height. It copies the verifier
+into a private temporary directory, checks the pin on that copy and runs
+the copy, so a later change to the configured path cannot run. It checks
+the verifier's receipt covers the three exact proof files before writing
+its own receipt, which records the evaluation, expiry and observed heights
+and the accepted-set root. The temporary directory must allow execution.
 
 ```sh
 node LNMarkets/verify-batch.js --policy "$trusted_policy" \

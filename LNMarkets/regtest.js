@@ -11,7 +11,7 @@ const { xOnlyPubkey, N, bytes32, buildDlcOracle, dlcAttest } = require(referee +
 const { writeJsonAppendOnce, readBoundedJson } = require(referee + 'dlc_durable_json_store');
 const { validateFundingPrebroadcastPolicy } = require(referee + 'dlc_funding_prebroadcast_guard');
 const { validateExecutionPrebroadcastPolicy } = require(referee + 'dlc_execution_prebroadcast_guard');
-const { buildContractPlan } = require('./src/contract');
+const { buildContractPlan, MIN_REFUND_GAP_BLOCKS } = require('./src/contract');
 const {
   buildSettlementPackage, finalizeRecoveryPackage, verifyRecoveryPackage, completeSettlement
 } = require('./src/settlement');
@@ -139,8 +139,9 @@ async function prepareContract({ rpc, directory, type, parties, oracleSecrets, a
       traderPayoutScript: parties[0].payoutScript, makerPayoutScript: parties[1].payoutScript,
       anchorScript: ownAddress(rpc, 'trader', anchorAddress),
       traderPubkeyX: keys[0], makerPubkeyX: keys[1],
-      maturityHeight: fundingHeight + 2, refundHeight: fundingHeight + 4,
-      refundCsvBlocks: type === 'cet' ? 1 : 7,
+      // The refund scenario needs the absolute lock to mature before the CSV.
+      maturityHeight: fundingHeight + 2, refundHeight: fundingHeight + 2 + MIN_REFUND_GAP_BLOCKS,
+      refundCsvBlocks: type === 'cet' ? 1 : MIN_REFUND_GAP_BLOCKS + 5,
       oracleEventId: 'lnmarkets/regtest/' + type + '/' + randomBytes(16).toString('hex'),
       settlementPricesUsdCents: ['9000000', '10000000', '11000000'],
       oracleThreshold: 2, oraclePubkeys: oracleSecrets.map(pubkey)

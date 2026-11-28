@@ -3,7 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { xOnlyPubkey } = require('../../bitvm3/utxo_referee/tradelayer_dlc_adaptor_sig');
-const { MAX_MONEY, canonicalJson, buildContractPlan, validateContractPlan } = require('../src/contract');
+const { MAX_MONEY, MIN_REFUND_GAP_BLOCKS, canonicalJson, buildContractPlan, validateContractPlan } = require('../src/contract');
 
 const key = (n) => xOnlyPubkey(BigInt(n)).toString('hex');
 const keys = [11, 12, 21, 22, 23, 31, 32, 33].map(key);
@@ -259,4 +259,12 @@ test('canonical ingress rejects accessors without invoking them and refuses non-
   const symbol = terms();
   symbol[Symbol('hidden')] = true;
   assert.throws(() => buildContractPlan(symbol), /symbol properties/);
+});
+
+test('the signed refund cannot open inside the settlement window after maturity', () => {
+  assert.equal(MIN_REFUND_GAP_BLOCKS, 12);
+  for (const gap of [1, MIN_REFUND_GAP_BLOCKS - 1]) {
+    assert.throws(() => buildContractPlan(terms({ refundHeight: 1000 + gap, refundCsvBlocks: 1 })), /refundHeight/);
+  }
+  assert.doesNotThrow(() => buildContractPlan(terms({ refundHeight: 1000 + MIN_REFUND_GAP_BLOCKS })));
 });

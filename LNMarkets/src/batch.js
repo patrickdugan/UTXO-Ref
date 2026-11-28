@@ -11,6 +11,11 @@ const DOMAIN = 'UTXORef/LNMarkets/bitcoin-regtest/lnmarkets/v1/';
 const MAX_MONEY = 2_100_000_000_000_000n;
 const MAX_ROWS = 32;
 const DEPTH = 256;
+// The batch spends every row's funding output in one transaction, and each
+// row's signed refund conflicts with it. The window in which the venue may
+// accept the batch has to close this many blocks before the earliest refund
+// height, leaving time to sign and confirm the settlement.
+const REFUND_MARGIN_BLOCKS = 6;
 const exportsByTrade = new WeakMap();
 const proposals = new WeakMap();
 
@@ -181,7 +186,7 @@ function prepareBatch({ trades, epoch, batchId, evaluationHeight, validUntilHeig
       trades.some((trade) => !exportsByTrade.has(trade))) {
     throw new Error('batch requires 1..32 verified trade exports');
   }
-  if (typeof epoch !== 'string' || !/^[1-9][0-9]{0,19}$/.test(epoch) ||
+  if (typeof epoch !== 'string' || !/^[1-9][0-9]{0,19}$/.test(epoch) || BigInt(epoch) > 0xffffffffffffffffn ||
       !hash(batchId, 'batch ID').some(Boolean) ||
       !Number.isSafeInteger(evaluationHeight) || !Number.isSafeInteger(validUntilHeight) ||
       evaluationHeight < 1 || evaluationHeight > validUntilHeight || validUntilHeight >= 500_000_000) {
@@ -193,6 +198,9 @@ function prepareBatch({ trades, epoch, batchId, evaluationHeight, validUntilHeig
     throw new Error('duplicate contract or funding outpoint in batch');
   }
   if (rows.some((row) => row.summary.maturityHeight > evaluationHeight)) throw new Error('batch contains an immature trade');
+  if (rows.some((row) => validUntilHeight + REFUND_MARGIN_BLOCKS >= row.summary.refundHeight)) {
+    throw new Error('batch validity window must close ' + REFUND_MARGIN_BLOCKS + ' blocks before every refund height');
+  }
   const acceptedLeaves = rows.map((row, index) => tagged('accepted-contract-leaf',
     Buffer.concat([u32(index), u32(rows.length), hash(row.summaryDigest)])));
   const acceptedContractsRoot = hex(merkleTree(acceptedLeaves, 'accepted-contract').root);
@@ -311,4 +319,4 @@ function buildNullifierPaths(previousKeys, orderedKeys) {
   return { oldNullifierRoot, paths: orderedKeys.map(insert) };
 }
 
-module.exports = { exportTrade, prepareBatch, assembleWitness, buildNullifierPaths };
+module.exports = { REFUND_MARGIN_BLOCKS, exportTrade, prepareBatch, assembleWitness, buildNullifierPaths };
