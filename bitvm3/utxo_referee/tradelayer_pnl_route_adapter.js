@@ -27,6 +27,8 @@ const NETWORK_HRPS = {
   ltctest: 'tltc',
   'bitcoin-testnet': 'tb',
   'bitcoin-testnet4': 'tb',
+  'bitcoin-signet': 'tb',
+  signet: 'tb',
   btctest: 'tb',
   'btc-testnet4': 'tb',
   'bitcoin-regtest': 'bcrt',
