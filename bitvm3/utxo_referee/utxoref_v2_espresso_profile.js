@@ -31,7 +31,7 @@ function normalizeFundingOutpoint(outpoint) {
   return { txid, vout };
 }
 
-const BITCOIN_ESPRESSO_NETWORKS = Object.freeze(['bitcoin-regtest', 'bitcoin-signet']);
+const BITCOIN_ESPRESSO_NETWORKS = Object.freeze(['bitcoin-regtest', 'bitcoin-signet', 'bitcoin-signet-custom']);
 
 const STANDARD_P2WSH_LIMITS = Object.freeze({
   maxWitnessScriptBytes: 3600,
@@ -41,9 +41,18 @@ const STANDARD_P2WSH_LIMITS = Object.freeze({
   maxStandardTxWeight: 400000
 });
 
+const CONSENSUS_MINER_DIRECT_P2WSH_LIMITS = Object.freeze({
+  maxWitnessScriptBytes: 10000,
+  maxCountedOps: 201,
+  maxWitnessStackItems: 1000,
+  maxWitnessItemBytes: 520,
+  maxBlockWeight: 4000000
+});
+
 const NETWORK_GENESIS_HASHES = Object.freeze({
   'bitcoin-regtest': '0f9188f13cb7b2c71f2a335e3a4fc328bf5beb436012afca590b1a11466e2206',
-  'bitcoin-signet': '00000008819873e925422c1ff0f99f7cc9bbb232af63a077a480a3633bee1ef6'
+  'bitcoin-signet': '00000008819873e925422c1ff0f99f7cc9bbb232af63a077a480a3633bee1ef6',
+  'bitcoin-signet-custom': '00000008819873e925422c1ff0f99f7cc9bbb232af63a077a480a3633bee1ef6'
 });
 
 const UTXOREF_AUTHORIZATION_PROFILES = Object.freeze({
@@ -132,6 +141,56 @@ const UTXOREF_AUTHORIZATION_PROFILES = Object.freeze({
       mainnetReady: false,
       securityQualification: 'UNVERIFIED'
     })
+  }),
+
+  'utxoref-espresso-inline-m1-v1': Object.freeze({
+    profileId: 'utxoref-espresso-inline-m1-v1',
+    profileVersion: 1,
+    status: 'opt_in_research_profile_miner_direct_inline_guardian',
+    espressoVaultsInterfaceVersion: 'espresso-vaults/v1',
+    supportedNetworks: BITCOIN_ESPRESSO_NETWORKS,
+    bitcoinOnly: true,
+    relayMode: 'miner_direct_p2pool_v2_nonstandard_consensus_valid',
+    scriptSemantics: Object.freeze({
+      outputType: 'witness_v0_scripthash',
+      p2wshForm: 'OP_0 <sha256(witnessScript)>',
+      supportedPqsbLayouts: Object.freeze([
+        'espresso_dual_pool_reserve_224_n74_plus_2of3_guardian_3679b_200ops',
+        'espresso_dual_pool_reserve_422_n70_plus_2of3_guardian_plus_disprove',
+        'espresso_dual_pool_reserve_224_n70_plus_3of5_guardian'
+      ]),
+      multisigCompositionDecision: 'inline_pqsb_plus_guardian_and_pq_csv_recovery_via_miner_direct_submission',
+      consensusLimits: CONSENSUS_MINER_DIRECT_P2WSH_LIMITS
+    }),
+    securityAssumptions: Object.freeze({
+      cryptographicFamily: 'espresso_pqsb_dual_pool_plus_inline_ecdsa_guardian_quorum_and_sha256',
+      postQuantumSafe: false,
+      concreteQuantumSecurityProved: false,
+      oneTimePoolConstraint: true,
+      inlineGuardianEnforcedByConsensus: true,
+      bitcoinEnforcedApprovals: Object.freeze([
+        'p2wsh_witness_script_sha256_commitment',
+        'pqsb_hash160_openings_grouped_tags_and_der_length_distance_gates',
+        'inline_guardian_k_of_n_op_checkmultisig_in_same_utxo_script',
+        'disjoint_pq_csv_recovery_branch_in_same_utxo_script',
+        'bip143_sighash_all_binding_of_inputs_sequences_locktime_and_ordered_outputs'
+      ]),
+      coordinatorDependentApprovals: Object.freeze([
+        'write_ahead_sticky_one_time_commitment_pool_reservation_ledger',
+        'p2pool_v2_and_cooperating_miner_direct_block_template_inclusion',
+        'offchain_settlement_proof_verification_prior_to_witness_disclosure',
+        'fresh_disjoint_commitment_pool_selection_for_every_residual_rollover'
+      ]),
+      feeBumpingPolicy: 'direct_miner_fee_quote_or_cpfp_only_rbf_strictly_forbidden_on_pqsb_input',
+      retryAndReorgPolicy: 'idempotent_exact_bytes_replay_across_cooperating_miners_never_resign_modified_tx'
+    }),
+    qualificationFlags: Object.freeze({
+      productionQualified: false,
+      postQuantumCertified: false,
+      publicSignetBroadcastApproved: false,
+      mainnetReady: false,
+      securityQualification: 'UNVERIFIED'
+    })
   })
 });
 
@@ -155,6 +214,7 @@ function normalizeEspressoNetwork(network) {
   const n = String(network || '').toLowerCase();
   if (n === 'regtest' || n === 'bitcoin-regtest') return 'bitcoin-regtest';
   if (n === 'signet' || n === 'bitcoin-signet') return 'bitcoin-signet';
+  if (n === 'signet-custom' || n === 'bitcoin-signet-custom') return 'bitcoin-signet-custom';
   throw new Error(
     `unsupported Espresso network ${JSON.stringify(network)}; initial Espresso profile is Bitcoin-only (${BITCOIN_ESPRESSO_NETWORKS.join(', ')})`
   );
@@ -184,11 +244,17 @@ function p2wshScriptPubKeyFromWitnessScriptHex(witnessScriptHex) {
   };
 }
 
+function limitsForProfile(profileId) {
+  return profileId === 'utxoref-espresso-inline-m1-v1'
+    ? CONSENSUS_MINER_DIRECT_P2WSH_LIMITS
+    : STANDARD_P2WSH_LIMITS;
+}
+
 function buildEspressoVaultPolicyDigest(policy = {}) {
   const network = normalizeEspressoNetwork(policy.network);
   const profile = getAuthorizationProfile(policy.profileId || 'utxoref-espresso-pqsb-v1');
-  if (profile.profileId !== 'utxoref-espresso-pqsb-v1') {
-    throw new Error('buildEspressoVaultPolicyDigest requires utxoref-espresso-pqsb-v1');
+  if (profile.profileId !== 'utxoref-espresso-pqsb-v1' && profile.profileId !== 'utxoref-espresso-inline-m1-v1') {
+    throw new Error('buildEspressoVaultPolicyDigest requires an Espresso profile');
   }
   const core = {
     kind: 'utxoref_espresso_vault_policy_v1',
@@ -198,7 +264,14 @@ function buildEspressoVaultPolicyDigest(policy = {}) {
     network,
     chainGenesisHash: NETWORK_GENESIS_HASHES[network],
     pqsbLayout: boundedId(policy.pqsbLayout || 'espresso_standalone_p2wsh_l64', 'pqsbLayout'),
-    custodyMode: boundedId(policy.custodyMode || 'separated_domains_external_coauth', 'custodyMode'),
+    custodyMode: boundedId(
+      policy.custodyMode || (
+        profile.profileId === 'utxoref-espresso-inline-m1-v1'
+          ? 'inline_pqsb_guardian_miner_direct_p2pool_v2'
+          : 'separated_domains_external_coauth'
+      ),
+      'custodyMode'
+    ),
     maxFeeSats: toSats(policy.maxFeeSats ?? 10000, 'maxFeeSats').toString(),
     minConfirmations: Number(policy.minConfirmations ?? 1),
     disputeWindowBlocks: Number(policy.disputeWindowBlocks ?? 6),
@@ -218,6 +291,12 @@ function buildEspressoVaultPolicyDigest(policy = {}) {
 
 function buildEspressoReserveVaultManifest(input = {}) {
   const network = normalizeEspressoNetwork(input.network);
+  const profileId = input.profileId || 'utxoref-espresso-pqsb-v1';
+  const profile = getAuthorizationProfile(profileId);
+  if (profile.profileId !== 'utxoref-espresso-pqsb-v1' && profile.profileId !== 'utxoref-espresso-inline-m1-v1') {
+    throw new Error('buildEspressoReserveVaultManifest requires an Espresso profile');
+  }
+  const limits = limitsForProfile(profile.profileId);
   const fundingOutpoint = normalizeFundingOutpoint(input.fundingOutpoint);
   const amountSats = toSats(input.amountSats, 'amountSats');
   if (amountSats <= 0n) throw new Error('amountSats must be positive');
@@ -231,23 +310,23 @@ function buildEspressoReserveVaultManifest(input = {}) {
   if (
     !Number.isInteger(witnessScriptBytes)
     || witnessScriptBytes <= 0
-    || witnessScriptBytes > STANDARD_P2WSH_LIMITS.maxWitnessScriptBytes
+    || witnessScriptBytes > limits.maxWitnessScriptBytes
   ) {
-    throw new Error(`witnessScriptBytes must be in 1..${STANDARD_P2WSH_LIMITS.maxWitnessScriptBytes}`);
+    throw new Error(`witnessScriptBytes must be in 1..${limits.maxWitnessScriptBytes}`);
   }
   if (
     !Number.isInteger(countedOps)
     || countedOps <= 0
-    || countedOps > STANDARD_P2WSH_LIMITS.maxCountedOps
+    || countedOps > limits.maxCountedOps
   ) {
-    throw new Error(`countedOps must be in 1..${STANDARD_P2WSH_LIMITS.maxCountedOps}`);
+    throw new Error(`countedOps must be in 1..${limits.maxCountedOps}`);
   }
   if (
     !Number.isInteger(witnessStackItems)
     || witnessStackItems <= 0
-    || witnessStackItems > STANDARD_P2WSH_LIMITS.maxWitnessStackItems
+    || witnessStackItems > limits.maxWitnessStackItems
   ) {
-    throw new Error(`witnessStackItems must be in 1..${STANDARD_P2WSH_LIMITS.maxWitnessStackItems}`);
+    throw new Error(`witnessStackItems must be in 1..${limits.maxWitnessStackItems}`);
   }
 
   let witnessScriptSha256;
@@ -289,7 +368,7 @@ function buildEspressoReserveVaultManifest(input = {}) {
 
   const core = {
     kind: 'espresso_reserve_vault_manifest_v1',
-    profileId: 'utxoref-espresso-pqsb-v1',
+    profileId: profile.profileId,
     profileVersion: 1,
     espressoVaultsInterfaceVersion: 'espresso-vaults/v1',
     network,
@@ -309,7 +388,7 @@ function buildEspressoReserveVaultManifest(input = {}) {
     reserveEpochId,
     disclosureState,
     oneTimePoolConstraint: true,
-    qualificationFlags: UTXOREF_AUTHORIZATION_PROFILES['utxoref-espresso-pqsb-v1'].qualificationFlags
+    qualificationFlags: profile.qualificationFlags
   };
 
   return {
@@ -346,12 +425,13 @@ function verifyEspressoReserveVaultManifest(manifest) {
     }
     assertHex(c.commitmentPoolDigest, 32, 'core.commitmentPoolDigest');
     assertHex(c.policyDigest, 32, 'core.policyDigest');
+    const limits = limitsForProfile(c.profileId);
     if (
-      c.witnessScriptBytes <= 0 || c.witnessScriptBytes > STANDARD_P2WSH_LIMITS.maxWitnessScriptBytes
-      || c.countedOps <= 0 || c.countedOps > STANDARD_P2WSH_LIMITS.maxCountedOps
-      || c.witnessStackItems <= 0 || c.witnessStackItems > STANDARD_P2WSH_LIMITS.maxWitnessStackItems
+      c.witnessScriptBytes <= 0 || c.witnessScriptBytes > limits.maxWitnessScriptBytes
+      || c.countedOps <= 0 || c.countedOps > limits.maxCountedOps
+      || c.witnessStackItems <= 0 || c.witnessStackItems > limits.maxWitnessStackItems
     ) {
-      return { ok: false, countable: false, reason: 'espresso vault exceeds stock Bitcoin P2WSH standard limits' };
+      return { ok: false, countable: false, reason: 'espresso vault exceeds profile P2WSH script/op limits' };
     }
     if (c.qualificationFlags?.productionQualified !== false || c.qualificationFlags?.postQuantumCertified !== false) {
       return { ok: false, countable: false, reason: 'espresso vault overclaimed qualification flags' };

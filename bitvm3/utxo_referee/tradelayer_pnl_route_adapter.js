@@ -28,6 +28,7 @@ const NETWORK_HRPS = {
   'bitcoin-testnet': 'tb',
   'bitcoin-testnet4': 'tb',
   'bitcoin-signet': 'tb',
+  'bitcoin-signet-custom': 'tb',
   signet: 'tb',
   btctest: 'tb',
   'btc-testnet4': 'tb',

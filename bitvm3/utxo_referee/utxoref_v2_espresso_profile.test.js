@@ -191,11 +191,12 @@ function makeFixtureContext() {
 
 console.log('\n=== UTXORef V2 Espresso Profile & Epoch Statement Tests ===\n');
 
-test('exposes both Taproot V2 baseline and Espresso PQSB V1 profiles with explicit semantics', () => {
+test('exposes Taproot V2 baseline, separated Espresso PQSB V1, and miner-direct inline M1 profiles', () => {
   const profiles = listAuthorizationProfiles();
-  assert.strictEqual(profiles.length, 2);
+  assert.strictEqual(profiles.length, 3);
   const tap = getAuthorizationProfile('utxoref-taproot-v2');
   const esp = getAuthorizationProfile('utxoref-espresso-pqsb-v1');
+  const m1 = getAuthorizationProfile('utxoref-espresso-inline-m1-v1');
   assert.strictEqual(tap.status, 'retained_default_baseline');
   assert.strictEqual(tap.scriptSemantics.outputType, 'witness_v1_taproot');
   assert.strictEqual(tap.qualificationFlags.productionQualified, false);
@@ -205,6 +206,11 @@ test('exposes both Taproot V2 baseline and Espresso PQSB V1 profiles with explic
   assert.strictEqual(esp.qualificationFlags.productionQualified, false);
   assert.strictEqual(esp.qualificationFlags.postQuantumCertified, false);
   assert.strictEqual(esp.qualificationFlags.publicSignetBroadcastApproved, false);
+  assert.strictEqual(m1.bitcoinOnly, true);
+  assert.strictEqual(m1.relayMode, 'miner_direct_p2pool_v2_nonstandard_consensus_valid');
+  assert.strictEqual(m1.securityAssumptions.inlineGuardianEnforcedByConsensus, true);
+  assert.strictEqual(m1.scriptSemantics.consensusLimits.maxWitnessScriptBytes, 10000);
+  assert.strictEqual(m1.qualificationFlags.productionQualified, false);
   assert.strictEqual(UTXOREF_AUTHORIZATION_PROFILES['utxoref-espresso-pqsb-v1'].profileVersion, 1);
 });
 
@@ -427,6 +433,56 @@ test('builds and verifies TradeLayer Espresso withdrawal epoch statement and rej
     .update(Buffer.concat([Buffer.from('TL_ESPRESSO_WITHDRAWAL_EPOCH_STATEMENT_V1\0', 'ascii'), Buffer.from(JSON.stringify(overclaim.core))]))
     .digest('hex');
   assert.strictEqual(verifyTradeLayerWithdrawalEpochStatement(overclaim).ok, false);
+});
+
+test('supports miner-direct inline M1 profile (3,679 B / 200 ops) on bitcoin-signet-custom while rejecting >201 ops', () => {
+  const { policyDigest } = buildEspressoVaultPolicyDigest({
+    network: 'bitcoin-signet-custom',
+    profileId: 'utxoref-espresso-inline-m1-v1',
+    pqsbLayout: 'espresso_dual_pool_reserve_224_n74_plus_2of3_guardian_3679b_200ops',
+    maxFeeSats: 10000,
+    minConfirmations: 1,
+    disputeWindowBlocks: 144
+  });
+  const m1Manifest = buildEspressoReserveVaultManifest({
+    network: 'bitcoin-signet-custom',
+    profileId: 'utxoref-espresso-inline-m1-v1',
+    fundingOutpoint: { txid: 'bb'.repeat(32), vout: 0 },
+    amountSats: 1200000,
+    observedAtHeight: 105,
+    witnessScriptSha256: '33'.repeat(32),
+    witnessScriptBytes: 3679,
+    countedOps: 200,
+    witnessStackItems: 49,
+    commitmentPoolDigest: '44'.repeat(32),
+    policyDigest,
+    pqsbLayout: 'espresso_dual_pool_reserve_224_n74_plus_2of3_guardian_3679b_200ops',
+    reserveEpochId: '1',
+    disclosureState: 'unreserved'
+  });
+  const ver = verifyEspressoReserveVaultManifest(m1Manifest);
+  assert.strictEqual(ver.ok, true);
+  assert.strictEqual(ver.countable, true);
+  assert.strictEqual(ver.network, 'bitcoin-signet-custom');
+
+  // >201 ops STILL rejected even on miner-direct consensus profile!
+  assert.throws(
+    () => buildEspressoReserveVaultManifest({
+      network: 'bitcoin-signet-custom',
+      profileId: 'utxoref-espresso-inline-m1-v1',
+      fundingOutpoint: { txid: 'cc'.repeat(32), vout: 0 },
+      amountSats: 1200000,
+      observedAtHeight: 105,
+      witnessScriptSha256: '55'.repeat(32),
+      witnessScriptBytes: 3679,
+      countedOps: 202,
+      witnessStackItems: 49,
+      commitmentPoolDigest: '66'.repeat(32),
+      policyDigest,
+      pqsbLayout: 'invalid_202_ops'
+    }),
+    /countedOps must be in 1\.\.201/
+  );
 });
 
 console.log(`\nPASS: ${passed} passed, ${failed} failed\n`);
