@@ -31,7 +31,12 @@ function normalizeFundingOutpoint(outpoint) {
   return { txid, vout };
 }
 
-const BITCOIN_ESPRESSO_NETWORKS = Object.freeze(['bitcoin-regtest', 'bitcoin-signet', 'bitcoin-signet-custom']);
+const BITCOIN_ESPRESSO_NETWORKS = Object.freeze([
+  'bitcoin-regtest',
+  'bitcoin-signet',
+  'bitcoin-signet-custom',
+  'bitcoin-testnet4'
+]);
 
 const STANDARD_P2WSH_LIMITS = Object.freeze({
   maxWitnessScriptBytes: 3600,
@@ -52,7 +57,15 @@ const CONSENSUS_MINER_DIRECT_P2WSH_LIMITS = Object.freeze({
 const NETWORK_GENESIS_HASHES = Object.freeze({
   'bitcoin-regtest': '0f9188f13cb7b2c71f2a335e3a4fc328bf5beb436012afca590b1a11466e2206',
   'bitcoin-signet': '00000008819873e925422c1ff0f99f7cc9bbb232af63a077a480a3633bee1ef6',
-  'bitcoin-signet-custom': '00000008819873e925422c1ff0f99f7cc9bbb232af63a077a480a3633bee1ef6'
+  'bitcoin-signet-custom': '00000008819873e925422c1ff0f99f7cc9bbb232af63a077a480a3633bee1ef6',
+  'bitcoin-testnet4': '00000000da84f2bafbbc53dee25a72ae507ff4914b867c565be350b0da8bf043'
+});
+
+const NETWORK_POW_LIMIT_BITS = Object.freeze({
+  'bitcoin-regtest': 0x207fffff,
+  'bitcoin-signet': 0x1e0377ae,
+  'bitcoin-signet-custom': 0x1e0377ae,
+  'bitcoin-testnet4': 0x1d00ffff
 });
 
 const UTXOREF_AUTHORIZATION_PROFILES = Object.freeze({
@@ -191,6 +204,75 @@ const UTXOREF_AUTHORIZATION_PROFILES = Object.freeze({
       mainnetReady: false,
       securityQualification: 'UNVERIFIED'
     })
+  }),
+
+  'utxoref-espresso-whir-clearing-v3': Object.freeze({
+    profileId: 'utxoref-espresso-whir-clearing-v3',
+    profileVersion: 3,
+    status: 'opt_in_research_profile_standard_relay_6proof_whir_clearing',
+    espressoVaultsInterfaceVersion: 'espresso-vaults/v1',
+    supportedNetworks: BITCOIN_ESPRESSO_NETWORKS,
+    bitcoinOnly: true,
+    relayMode: 'standard_mempool_segwit_p2wsh_zero_sat_op_return_push32',
+    scriptSemantics: Object.freeze({
+      outputType: 'witness_v0_scripthash',
+      p2wshForm: 'OP_0 <sha256(witnessScript)>',
+      unsignedWithdrawalBytes: 209,
+      opReturnMarkerSats: 0,
+      opReturnMarkerBytes: 34,
+      opReturnOpcode: 'OP_RETURN PUSH32 <redemption_event_v2>',
+      supportedPqsbLayouts: Object.freeze([
+        'segwit-p2wsh-tags-v1',
+        'espresso_standalone_p2wsh_l64',
+        'espresso_standalone_p2wsh_l80'
+      ]),
+      multisigCompositionDecision: 'separate_pqsb_p2wsh_and_2of2_csv7_guardian_p2wsh_standard_mempool_relay',
+      standardLimits: STANDARD_P2WSH_LIMITS
+    }),
+    whirProofSuite: Object.freeze({
+      profileId: 'r1_f6_4_p16',
+      soundnessRegime: 'JohnsonBound',
+      strictInteractiveMinBits: 96,
+      pureCpuZeroCuda: true,
+      requiredProofCount: 6,
+      pinnedVks: Object.freeze({
+        espresso: 'ee146cd80b0ec03b78ecbcbb0c86dfcfcb524f65507dbc104b7f5a4e5d9eb39a',
+        oracle_top: '7386109450732486866a09fc0eb2da434db5e68dcb8f7282c387c168978294e6',
+        oracle_bot: '08da03051d1982edde7df1bdd61f894594fa12a7473325ad047014df1980b1b5',
+        chain_freshness: '7f0b94a72ade96e44afabe251752ac0df12cef496686c1ff5590923388e7fbd2',
+        clearing_inclusion: '701bfdba724c54f1184c73acf235e49f91eba823ed8e3a6ad378bcd246d95e46',
+        clearing_settlement: 'cc48cbe938cafd7474d7c6140db9a012e0262b0058b85cdc03ffe9bfaef841f4'
+      })
+    }),
+    securityAssumptions: Object.freeze({
+      cryptographicFamily: 'koalabear_spartan_whir_r1cs_plus_ed25519_quorum_plus_espresso_pqsb_p2wsh',
+      postQuantumSafe: false,
+      concreteQuantumSecurityProved: false,
+      oneTimePoolConstraint: true,
+      bitcoinEnforcedApprovals: Object.freeze([
+        'p2wsh_witness_script_sha256_commitment',
+        'pqsb_hash160_openings_grouped_tags_and_der_length_distance_gates',
+        'second_input_2of2_csv7_guardian_p2wsh_bip143_sighash_all',
+        'mempool_standard_zero_sat_push_only_op_return_push32_event_marker'
+      ]),
+      coordinatorDependentApprovals: Object.freeze([
+        'six_proof_pure_cpu_whir_verification_under_witness_independent_pinned_vks',
+        'independent_tradelayer_economic_state_clearing_and_block_replay',
+        'write_ahead_sticky_one_time_commitment_pool_reservation_ledger',
+        'cross_input_coupling_without_bitcoin_covenant_op_cat_or_txhash',
+        'fresh_disjoint_commitment_pool_selection_for_every_residual_rollover'
+      ]),
+      feeBumpingPolicy: 'cpfp_only_after_disclosure_rbf_strictly_forbidden_on_pqsb_input',
+      retryAndReorgPolicy: 'idempotent_exact_bytes_replay_only_never_resign_modified_tx'
+    }),
+    qualificationFlags: Object.freeze({
+      productionQualified: false,
+      postQuantumCertified: false,
+      publicSignetBroadcastApproved: false,
+      publicTestnet4BroadcastApproved: false,
+      mainnetReady: false,
+      securityQualification: 'UNVERIFIED'
+    })
   })
 });
 
@@ -215,6 +297,7 @@ function normalizeEspressoNetwork(network) {
   if (n === 'regtest' || n === 'bitcoin-regtest') return 'bitcoin-regtest';
   if (n === 'signet' || n === 'bitcoin-signet') return 'bitcoin-signet';
   if (n === 'signet-custom' || n === 'bitcoin-signet-custom') return 'bitcoin-signet-custom';
+  if (n === 'testnet4' || n === 'bitcoin-testnet4') return 'bitcoin-testnet4';
   throw new Error(
     `unsupported Espresso network ${JSON.stringify(network)}; initial Espresso profile is Bitcoin-only (${BITCOIN_ESPRESSO_NETWORKS.join(', ')})`
   );
@@ -250,10 +333,16 @@ function limitsForProfile(profileId) {
     : STANDARD_P2WSH_LIMITS;
 }
 
+const ESPRESSO_PROFILE_IDS = Object.freeze([
+  'utxoref-espresso-pqsb-v1',
+  'utxoref-espresso-inline-m1-v1',
+  'utxoref-espresso-whir-clearing-v3'
+]);
+
 function buildEspressoVaultPolicyDigest(policy = {}) {
   const network = normalizeEspressoNetwork(policy.network);
   const profile = getAuthorizationProfile(policy.profileId || 'utxoref-espresso-pqsb-v1');
-  if (profile.profileId !== 'utxoref-espresso-pqsb-v1' && profile.profileId !== 'utxoref-espresso-inline-m1-v1') {
+  if (!ESPRESSO_PROFILE_IDS.includes(profile.profileId)) {
     throw new Error('buildEspressoVaultPolicyDigest requires an Espresso profile');
   }
   const core = {
@@ -293,7 +382,7 @@ function buildEspressoReserveVaultManifest(input = {}) {
   const network = normalizeEspressoNetwork(input.network);
   const profileId = input.profileId || 'utxoref-espresso-pqsb-v1';
   const profile = getAuthorizationProfile(profileId);
-  if (profile.profileId !== 'utxoref-espresso-pqsb-v1' && profile.profileId !== 'utxoref-espresso-inline-m1-v1') {
+  if (!ESPRESSO_PROFILE_IDS.includes(profile.profileId)) {
     throw new Error('buildEspressoReserveVaultManifest requires an Espresso profile');
   }
   const limits = limitsForProfile(profile.profileId);
@@ -558,7 +647,9 @@ function reservedSatsFromEspressoReserveVaultSet(vaultSet) {
 module.exports = {
   BITCOIN_ESPRESSO_NETWORKS,
   STANDARD_P2WSH_LIMITS,
+  CONSENSUS_MINER_DIRECT_P2WSH_LIMITS,
   NETWORK_GENESIS_HASHES,
+  NETWORK_POW_LIMIT_BITS,
   UTXOREF_AUTHORIZATION_PROFILES,
   normalizeEspressoNetwork,
   getAuthorizationProfile,

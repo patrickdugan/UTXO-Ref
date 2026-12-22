@@ -191,12 +191,13 @@ function makeFixtureContext() {
 
 console.log('\n=== UTXORef V2 Espresso Profile & Epoch Statement Tests ===\n');
 
-test('exposes Taproot V2 baseline, separated Espresso PQSB V1, and miner-direct inline M1 profiles', () => {
+test('exposes Taproot V2 baseline, separated Espresso PQSB V1, miner-direct inline M1, and V3 WHIR clearing profiles', () => {
   const profiles = listAuthorizationProfiles();
-  assert.strictEqual(profiles.length, 3);
+  assert.strictEqual(profiles.length, 4);
   const tap = getAuthorizationProfile('utxoref-taproot-v2');
   const esp = getAuthorizationProfile('utxoref-espresso-pqsb-v1');
   const m1 = getAuthorizationProfile('utxoref-espresso-inline-m1-v1');
+  const v3 = getAuthorizationProfile('utxoref-espresso-whir-clearing-v3');
   assert.strictEqual(tap.status, 'retained_default_baseline');
   assert.strictEqual(tap.scriptSemantics.outputType, 'witness_v1_taproot');
   assert.strictEqual(tap.qualificationFlags.productionQualified, false);
@@ -211,6 +212,13 @@ test('exposes Taproot V2 baseline, separated Espresso PQSB V1, and miner-direct 
   assert.strictEqual(m1.securityAssumptions.inlineGuardianEnforcedByConsensus, true);
   assert.strictEqual(m1.scriptSemantics.consensusLimits.maxWitnessScriptBytes, 10000);
   assert.strictEqual(m1.qualificationFlags.productionQualified, false);
+  assert.strictEqual(v3.bitcoinOnly, true);
+  assert.strictEqual(v3.profileVersion, 3);
+  assert.strictEqual(v3.scriptSemantics.unsignedWithdrawalBytes, 209);
+  assert.strictEqual(v3.scriptSemantics.opReturnMarkerSats, 0);
+  assert.strictEqual(v3.whirProofSuite.requiredProofCount, 6);
+  assert.strictEqual(v3.qualificationFlags.productionQualified, false);
+  assert.strictEqual(v3.qualificationFlags.publicTestnet4BroadcastApproved, false);
   assert.strictEqual(UTXOREF_AUTHORIZATION_PROFILES['utxoref-espresso-pqsb-v1'].profileVersion, 1);
 });
 
@@ -226,6 +234,15 @@ test('rejects non-Bitcoin networks on initial Espresso profile', () => {
   const signetPolicy = buildEspressoVaultPolicyDigest({ network: 'bitcoin-signet' });
   assert.strictEqual(signetPolicy.policyCore.network, 'bitcoin-signet');
   assert.strictEqual(signetPolicy.policyCore.publicSignetBroadcastAllowed, false);
+
+  const testnet4Policy = buildEspressoVaultPolicyDigest({
+    network: 'bitcoin-testnet4',
+    profileId: 'utxoref-espresso-whir-clearing-v3',
+    pqsbLayout: 'segwit-p2wsh-tags-v1'
+  });
+  assert.strictEqual(testnet4Policy.policyCore.network, 'bitcoin-testnet4');
+  assert.strictEqual(testnet4Policy.policyCore.chainGenesisHash, '00000000da84f2bafbbc53dee25a72ae507ff4914b867c565be350b0da8bf043');
+  assert.strictEqual(testnet4Policy.policyCore.publicSignetBroadcastAllowed, false);
 });
 
 test('verifies Espresso reserve vault manifest and rejects nonstandard limits or pool reuse', () => {
