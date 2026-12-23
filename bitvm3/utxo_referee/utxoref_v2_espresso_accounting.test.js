@@ -152,4 +152,116 @@ assert.strictEqual(rec2.core.confirmedWithdrawalsSats, '750000');
 assert.strictEqual(rec2.core.confirmedFeesSats, '5000');
 assert.strictEqual(rec2.core.remainingReserveSats, '445000');
 
-console.log('PASS: 3-participant 2-epoch Espresso accounting conservation verified (1,200,000 = 750,000 + 5,000 + 445,000)');
+// Adversarial regression 1: Testnet4 namespace uses rBTC-TESTNET4-SAT (not Signet label)
+const nsTn4 = new EspressoVaultAccountingNamespace({
+  network: 'bitcoin-testnet4',
+  vaultId: 'tl-esp-tn4-01',
+  policyDigest: buildEspressoVaultPolicyDigest({ network: 'bitcoin-testnet4' }).policyDigest,
+  minConfirmations: 1
+});
+assert.strictEqual(nsTn4.ledger.assetSymbol, 'rBTC-TESTNET4-SAT');
+
+// Adversarial regression 2: Duplicate funding outpoint double-count MUST be rejected
+const spkE4 = `0020${'44'.repeat(32)}`;
+const spkE5 = `0020${'55'.repeat(32)}`;
+assert.throws(
+  () =>
+    ns.prepareWithdrawalEpoch({
+      epochId: '3-dup',
+      fundingOutpoints: [`${'e2'.repeat(32)}:2`, `${'e2'.repeat(32)}:2`],
+      requests: [{ id: 'wd-dup', accountId: 'alice', address: aliceAddr, amountSats: 100000 }],
+      feeSats: 1000,
+      feePayerAccount: 'alice',
+      residualScriptPubKeyHex: spkE4,
+      residualWitnessScriptSha256: '44'.repeat(32),
+      residualCommitmentPoolDigest: 'dd'.repeat(32),
+      observedAtHeight: 116,
+      currentHeight: 116
+    }),
+  /duplicate funding outpoint/
+);
+
+// Adversarial regression 3: Concurrent epoch binding same unreserved outpoint MUST be rejected,
+// and rejecting an un-authorized epoch MUST release pending collateral + outpoint lock cleanly!
+const availAliceBefore = ns._availableOf('alice');
+ns.prepareWithdrawalEpoch({
+  epochId: '3',
+  fundingOutpoints: [`${'e2'.repeat(32)}:2`],
+  requests: [{ id: 'wd-e3-alice', accountId: 'alice', address: aliceAddr, amountSats: 50000 }],
+  feeSats: 1000,
+  feePayerAccount: 'alice',
+  residualScriptPubKeyHex: spkE4,
+  residualWitnessScriptSha256: '44'.repeat(32),
+  residualCommitmentPoolDigest: 'dd'.repeat(32),
+  observedAtHeight: 116,
+  currentHeight: 116
+});
+assert.strictEqual(ns._availableOf('alice'), availAliceBefore - 51000n);
+assert.throws(
+  () =>
+    ns.prepareWithdrawalEpoch({
+      epochId: '3-concurrent',
+      fundingOutpoints: [`${'e2'.repeat(32)}:2`],
+      requests: [{ id: 'wd-e3-bob', accountId: 'bob', address: bobAddr, amountSats: 50000 }],
+      feeSats: 1000,
+      feePayerAccount: 'bob',
+      residualScriptPubKeyHex: spkE5,
+      residualWitnessScriptSha256: '55'.repeat(32),
+      residualCommitmentPoolDigest: 'ee'.repeat(32),
+      observedAtHeight: 116,
+      currentHeight: 116
+    }),
+  /already bound to epoch 3/
+);
+ns.transitionEpochState('3', 'rejected');
+assert.strictEqual(ns._availableOf('alice'), availAliceBefore);
+assert.strictEqual(ns.pendingWithdrawals.get('alice') || 0n, 0n);
+
+// After rejection, the outpoint can be freshly bound by epoch 4, authorized, confirmed, reorged, and checked!
+ns.prepareWithdrawalEpoch({
+  epochId: '4',
+  fundingOutpoints: [`${'e2'.repeat(32)}:2`],
+  requests: [{ id: 'wd-e4-alice', accountId: 'alice', address: aliceAddr, amountSats: 50000 }],
+  feeSats: 1000,
+  feePayerAccount: 'alice',
+  residualScriptPubKeyHex: spkE4,
+  residualWitnessScriptSha256: '44'.repeat(32),
+  residualCommitmentPoolDigest: 'dd'.repeat(32),
+  observedAtHeight: 117,
+  currentHeight: 117
+});
+ns.transitionEpochState('4', 'proof_verified');
+ns.transitionEpochState('4', 'policy_approved');
+ns.transitionEpochState('4', 'authorized');
+const rec4 = ns.confirmAndReconcileEpoch('4', {
+  txid: 'e4'.repeat(32),
+  blockHash: 'f4'.repeat(32),
+  blockHeight: 118
+});
+assert.strictEqual(rec4.ok, true);
+
+// Adversarial regression 4: Reorg + re-confirm with exact same txid succeeds idempotently,
+// whereas re-confirm with a conflicting/mutated txid quarantines the epoch fail-closed!
+ns.transitionEpochState('4', 'reorg_pending');
+const rec4Same = ns.confirmAndReconcileEpoch('4', {
+  txid: 'e4'.repeat(32),
+  blockHash: 'f5'.repeat(32),
+  blockHeight: 119
+});
+assert.strictEqual(rec4Same.ok, true);
+assert.strictEqual(ns.epochs.get('4').state, 'reconciled');
+
+ns.transitionEpochState('4', 'reorg_pending');
+assert.throws(
+  () =>
+    ns.confirmAndReconcileEpoch('4', {
+      txid: '99'.repeat(32),
+      blockHash: 'f6'.repeat(32),
+      blockHeight: 120
+    }),
+  /PQSB reorg conflict/
+);
+assert.strictEqual(ns.epochs.get('4').state, 'quarantined');
+assert.strictEqual(ns.epochs.get('4').confirmedTxid, 'e4'.repeat(32));
+
+console.log('PASS: 3-participant Espresso accounting conservation + all 4 adversarial regressions verified');

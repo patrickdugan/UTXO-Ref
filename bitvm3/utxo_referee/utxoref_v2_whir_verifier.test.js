@@ -155,8 +155,129 @@ test('verifies all 12 cross-proof linkages for both V2 and V3 and rejects every 
   }
 });
 
+test('enforces 6th-proof Espresso binding, 3-signer unanimity, genesis binding, and >=96-bit soundness on synthetic V3 reports', () => {
+  const crypto = require('crypto');
+  const sha = (hex) => crypto.createHash('sha256').update(Buffer.from(hex, 'hex')).digest('hex');
+  const v3Pubs = makeConsistentPublicBundle(true);
+  // Align oracle_top[0..32] to Signet genesis hash:
+  const signetGenesis = NETWORK_GENESIS_HASHES['bitcoin-signet'];
+  v3Pubs.oracle_top = signetGenesis + v3Pubs.oracle_top.slice(64);
+  const bundle = { public_hex: v3Pubs };
+  const whirRec = 'ab'.repeat(32);
+
+  const v3Proofs = {};
+  const v3Receipts = {};
+  for (const k of WHIR_V3_PROOF_ORDER) {
+    const spec = WHIR_V3_PROOF_SPECS[k];
+    const envSha = crypto.createHash('sha256').update(`env:${k}`).digest('hex');
+    v3Proofs[k] = {
+      relation_id: spec.relationId,
+      vk_sha256: spec.vkPin,
+      record_sha256: sha(v3Pubs[k]),
+      envelope_sha256: envSha,
+      strict_interactive_passed: true,
+      interactive_union_bound_bits: 112,
+      parser_controls_rejected: 16
+    };
+    v3Receipts[k] = {
+      vk_sha256: spec.vkPin,
+      envelope_sha256: envSha,
+      honesty: { custody_authorized: false }
+    };
+  }
+  const makeSigner = (role, policyByte) => ({
+    role,
+    releases: 1,
+    unsigned_sha256: '11'.repeat(32),
+    fingerprint: '22'.repeat(32),
+    record_sha256: whirRec,
+    policy_sha256: policyByte.repeat(32),
+    receipt: {
+      relation_id: 'shz/espresso-release-pqgc05/v1',
+      vk_sha256: ESPRESSO_RELEASE_VK_PIN,
+      profile_id: 'r1_f6_4_p16',
+      soundness_assumption: 'JohnsonBound',
+      status: 'accepted',
+      honest_verdict: 'accepted',
+      backend: 'pure-cpu-verifier',
+      classical_security_bits: 116,
+      honesty: {
+        custody_authorized: false,
+        bitvm3_onchain_verified: false,
+        pure_cpu_verifier_zero_cuda: true,
+        vk_authenticated: true
+      }
+    },
+    v3_receipts: v3Receipts
+  });
+  const baseReport = {
+    mode: 'testnet_clearing_v3',
+    status: 'PASS',
+    network: 'signet',
+    genesis_hash: signetGenesis,
+    whir_record_sha256: whirRec,
+    qualification: { production_qualified: false, custody_authorized: false },
+    testnet4_verifier_config: { allow_public_broadcast: false },
+    settlement: {
+      txid: 'ee'.repeat(32),
+      mempool_accepted: true,
+      mining_method: 'mempool_generatetoaddress',
+      winner_paid_sats: 595000,
+      remaining_supply_atoms: 395000,
+      residual_vault_backing_sats: 402500
+    },
+    clearing: {
+      session: {
+        openPositionsAfterClose: 0,
+        lockedMarginAfterClose: 0,
+        unfundedLossAtoms: 0,
+        conservationVerified: true
+      }
+    },
+    v3_proofs: v3Proofs,
+    signers: {
+      guardian0: makeSigner('guardian0', 'a1'),
+      guardian1: makeSigner('guardian1', 'b2'),
+      pqsb: makeSigner('pqsb', 'c3')
+    }
+  };
+  assert.strictEqual(verifyWhirClearingReportV3(baseReport, bundle).ok, true);
+
+  // 1. Bad 6th-proof Espresso VK pin rejected
+  const r1 = JSON.parse(JSON.stringify(baseReport));
+  r1.signers.pqsb.receipt.vk_sha256 = '00'.repeat(32);
+  assert.strictEqual(verifyWhirClearingReportV3(r1, bundle).ok, false);
+
+  // 2. Non-unanimous unsigned_sha256 rejected
+  const r2 = JSON.parse(JSON.stringify(baseReport));
+  r2.signers.guardian1.unsigned_sha256 = '99'.repeat(32);
+  assert.strictEqual(verifyWhirClearingReportV3(r2, bundle).ok, false);
+
+  // 3. Duplicate policy_sha256 across signers rejected
+  const r3 = JSON.parse(JSON.stringify(baseReport));
+  r3.signers.guardian1.policy_sha256 = r3.signers.guardian0.policy_sha256;
+  assert.strictEqual(verifyWhirClearingReportV3(r3, bundle).ok, false);
+
+  // 4. Wrong oracle_top[0..32] genesis hash rejected
+  const b4 = JSON.parse(JSON.stringify(bundle));
+  b4.public_hex.oracle_top = 'ff'.repeat(32) + b4.public_hex.oracle_top.slice(64);
+  assert.strictEqual(verifyWhirClearingReportV3(baseReport, b4).ok, false);
+
+  // 5. Soundness < 96 bits rejected
+  const r5 = JSON.parse(JSON.stringify(baseReport));
+  r5.v3_proofs.oracle_top.interactive_union_bound_bits = 80;
+  assert.strictEqual(verifyWhirClearingReportV3(r5, bundle).ok, false);
+
+  // 6. GPU / non-CPU Espresso backend rejected
+  const r6 = JSON.parse(JSON.stringify(baseReport));
+  r6.signers.guardian0.receipt.honesty.pure_cpu_verifier_zero_cuda = false;
+  assert.strictEqual(verifyWhirClearingReportV3(r6, bundle).ok, false);
+});
+
 test('cross-verifies live TradeLayer-Rust V3 clearing & mempool-relay fixtures when sibling checkout is present', () => {
-  const tlFixtures = path.resolve(__dirname, '..', '..', '..', '..', 'Spiral', 'tmp', 'TradeLayer-Rust', 'fixtures');
+  const tlFixtures = process.env.TL_RUST_FIXTURES_DIR
+    ? path.resolve(process.env.TL_RUST_FIXTURES_DIR)
+    : path.resolve(__dirname, '..', '..', '..', '..', 'Spiral', 'tmp', 'TradeLayer-Rust', 'fixtures');
   const repPath = path.join(tlFixtures, 'testnet_clearing_v3_report.json');
   if (!fs.existsSync(repPath)) {
     console.log('    (sibling TradeLayer-Rust fixtures not present in this environment; skipped live cross-check)');
@@ -183,6 +304,26 @@ test('cross-verifies live TradeLayer-Rust V3 clearing & mempool-relay fixtures w
   const overclaim = JSON.parse(JSON.stringify(report));
   overclaim.qualification.production_qualified = true;
   assert.strictEqual(verifyWhirClearingReportV3(overclaim, bundle, chainVer, proofVer).ok, false);
+
+  // Tampering the 6th proof (Espresso release VK pin) MUST fail closed:
+  const badEsp = JSON.parse(JSON.stringify(report));
+  badEsp.signers.pqsb.receipt.vk_sha256 = '00'.repeat(32);
+  assert.strictEqual(verifyWhirClearingReportV3(badEsp, bundle, chainVer, proofVer).ok, false);
+
+  // Diverging signer unsigned_sha256 (breaking 3-signer unanimity) MUST fail closed:
+  const badUnanimity = JSON.parse(JSON.stringify(report));
+  badUnanimity.signers.guardian1.unsigned_sha256 = 'ff'.repeat(32);
+  assert.strictEqual(verifyWhirClearingReportV3(badUnanimity, bundle, chainVer, proofVer).ok, false);
+
+  // Wrong oracle_top[0..32] genesis hash MUST fail closed:
+  const badGen = JSON.parse(JSON.stringify(bundle));
+  badGen.public_hex.oracle_top = 'ff'.repeat(32) + badGen.public_hex.oracle_top.slice(64);
+  assert.strictEqual(verifyWhirClearingReportV3(report, badGen, chainVer, proofVer).ok, false);
+
+  // Weak interactive soundness bits (< 96) MUST fail closed:
+  const weakBits = JSON.parse(JSON.stringify(report));
+  weakBits.v3_proofs.oracle_top.interactive_union_bound_bits = 80;
+  assert.strictEqual(verifyWhirClearingReportV3(weakBits, bundle, chainVer, proofVer).ok, false);
 });
 
 console.log(`\nPASS: ${passed} passed, ${failed} failed\n`);

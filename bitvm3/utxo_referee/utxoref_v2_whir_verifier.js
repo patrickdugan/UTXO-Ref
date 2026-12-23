@@ -13,7 +13,11 @@
 'use strict';
 
 const crypto = require('crypto');
-const { NETWORK_GENESIS_HASHES, NETWORK_POW_LIMIT_BITS } = require('./utxoref_v2_espresso_profile');
+const {
+  NETWORK_GENESIS_HASHES,
+  NETWORK_POW_LIMIT_BITS,
+  normalizeEspressoNetwork
+} = require('./utxoref_v2_espresso_profile');
 
 const ESPRESSO_RELEASE_VK_PIN = 'ee146cd80b0ec03b78ecbcbb0c86dfcfcb524f65507dbc104b7f5a4e5d9eb39a';
 const WHIR_PROFILE_ID = 'r1_f6_4_p16';
@@ -314,6 +318,70 @@ function verifyWhirClearingReportV3(report, bundle, chainVerification, proofVeri
   const link = verifyWhirCrossProofLinkageV3(bundle?.public_hex);
   if (!link.ok) return link;
 
+  // Bind oracle_top[0..32] genesis hash to declared network genesis hash:
+  let expectedGenesis = null;
+  if (report.network) {
+    try {
+      expectedGenesis = NETWORK_GENESIS_HASHES[normalizeEspressoNetwork(report.network)];
+    } catch (err) {
+      return { ok: false, reason: err.message };
+    }
+    const oracleTopGenesis = String(bundle.public_hex.oracle_top || '').slice(0, 64).toLowerCase();
+    if (
+      String(report.genesis_hash || '').toLowerCase() !== expectedGenesis
+      || oracleTopGenesis !== expectedGenesis
+    ) {
+      return { ok: false, reason: 'oracle_top genesis hash mismatch against declared network' };
+    }
+  }
+
+  // Authenticate the 6th proof (`shz/espresso-release-pqgc05/v1`) AND 3-signer unanimity:
+  const signerRoles = ['guardian0', 'guardian1', 'pqsb'];
+  const unsignedHashes = new Set();
+  const fingerprints = new Set();
+  const espressoRecords = new Set();
+  const policyDigests = new Set();
+  for (const role of signerRoles) {
+    const signer = report.signers?.[role];
+    if (!signer || signer.releases !== 1) {
+      return { ok: false, reason: `signer ${role} missing or did not record single release` };
+    }
+    const esp = signer.receipt;
+    if (
+      !esp
+      || esp.relation_id !== 'shz/espresso-release-pqgc05/v1'
+      || esp.vk_sha256 !== ESPRESSO_RELEASE_VK_PIN
+      || esp.profile_id !== WHIR_PROFILE_ID
+      || esp.soundness_assumption !== WHIR_SOUNDNESS_REGIME
+      || esp.status !== 'accepted'
+      || esp.honest_verdict !== 'accepted'
+      || esp.backend !== 'pure-cpu-verifier'
+      || Number(esp.classical_security_bits) < 96
+      || esp.honesty?.custody_authorized !== false
+      || esp.honesty?.bitvm3_onchain_verified !== false
+      || esp.honesty?.pure_cpu_verifier_zero_cuda !== true
+      || esp.honesty?.vk_authenticated !== true
+    ) {
+      return { ok: false, reason: `signer ${role} 6th-proof espresso release verification failed` };
+    }
+    if (!report.whir_record_sha256 || signer.record_sha256 !== report.whir_record_sha256) {
+      return { ok: false, reason: `signer ${role} espresso record_sha256 mismatch` };
+    }
+    if (!signer.unsigned_sha256 || !signer.fingerprint || !signer.policy_sha256) {
+      return { ok: false, reason: `signer ${role} missing binding digests` };
+    }
+    unsignedHashes.add(signer.unsigned_sha256);
+    fingerprints.add(signer.fingerprint);
+    espressoRecords.add(signer.record_sha256);
+    policyDigests.add(signer.policy_sha256);
+  }
+  if (unsignedHashes.size !== 1 || fingerprints.size !== 1 || espressoRecords.size !== 1) {
+    return { ok: false, reason: 'signers failed unanimity on unsigned_sha256, fingerprint, or espresso record' };
+  }
+  if (policyDigests.size !== signerRoles.length) {
+    return { ok: false, reason: 'signers must hold distinct per-role policy digests' };
+  }
+
   for (const k of WHIR_V3_PROOF_ORDER) {
     const spec = WHIR_V3_PROOF_SPECS[k];
     const meta = report.v3_proofs?.[k];
@@ -324,10 +392,14 @@ function verifyWhirClearingReportV3(report, bundle, chainVerification, proofVeri
     if (meta.record_sha256 !== pubHash) {
       return { ok: false, reason: `v3 public record digest mismatch for ${k}` };
     }
-    if (meta.strict_interactive_passed !== true || meta.parser_controls_rejected !== 16) {
+    if (
+      meta.strict_interactive_passed !== true
+      || Number(meta.interactive_union_bound_bits) < 96
+      || meta.parser_controls_rejected !== 16
+    ) {
       return { ok: false, reason: `v3 soundness or parser gate failed for ${k}` };
     }
-    for (const role of ['guardian0', 'guardian1', 'pqsb']) {
+    for (const role of signerRoles) {
       const sReceipt = report.signers?.[role]?.v3_receipts?.[k];
       if (!sReceipt || sReceipt.vk_sha256 !== spec.vkPin || sReceipt.envelope_sha256 !== meta.envelope_sha256) {
         return { ok: false, reason: `signer ${role} v3 receipt mismatch for ${k}` };

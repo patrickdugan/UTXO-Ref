@@ -52,9 +52,14 @@ class EspressoVaultAccountingNamespace {
       network: this.network,
       minConfirmations: this.minConfirmations
     });
+    const assetSymbol = this.network === 'bitcoin-regtest'
+      ? 'rBTC-REGTEST-SAT'
+      : this.network === 'bitcoin-testnet4'
+        ? 'rBTC-TESTNET4-SAT'
+        : 'rBTC-SIGNET-SAT';
     this.ledger = new ReceiptLedger({
       network: this.network,
-      assetSymbol: this.network === 'bitcoin-regtest' ? 'rBTC-REGTEST-SAT' : 'rBTC-SIGNET-SAT'
+      assetSymbol
     });
     // Per-account collateral state (all BigInt sats)
     this.reservedCollateral = new Map(); // accountId => BigInt
@@ -62,6 +67,7 @@ class EspressoVaultAccountingNamespace {
     this.confirmedWithdrawals = new Map(); // accountId => BigInt
     // Active unspent vault UTXOs: outpointKey => { txid, vout, amountSats, scriptPubKeyHex, witnessScriptSha256, witnessScriptBytes, countedOps, witnessStackItems, commitmentPoolDigest, observedAtHeight, epochId, disclosureState }
     this.activeOutpoints = new Map();
+    this.lockedOutpoints = new Map(); // outpointKey => epochId (prepared/authorized exclusive binding)
     this.spentOutpoints = new Set();
     this.usedPoolDigests = new Set();
     this.epochs = new Map(); // epochId string => epoch record
@@ -162,8 +168,16 @@ class EspressoVaultAccountingNamespace {
 
     let fundingTotal = 0n;
     const selectedFunding = [];
+    const seenFunding = new Set();
     for (const key of fundingKeys) {
       const k = String(key).toLowerCase();
+      if (seenFunding.has(k)) {
+        throw new Error(`duplicate funding outpoint in epoch ${epochId}: ${k}`);
+      }
+      seenFunding.add(k);
+      if (this.lockedOutpoints.has(k)) {
+        throw new Error(`funding outpoint ${k} is already bound to epoch ${this.lockedOutpoints.get(k)}`);
+      }
       const u = this.activeOutpoints.get(k);
       if (!u) throw new Error(`unknown or spent funding outpoint: ${k}`);
       if (u.disclosureState !== 'unreserved') {
@@ -239,9 +253,12 @@ class EspressoVaultAccountingNamespace {
       throw new Error('reserve reconciliation failed solvency/freshness gate');
     }
 
-    // Commit pending withdrawal holds atomically
+    // Commit pending withdrawal holds and exclusive outpoint bindings atomically
     for (const [acct, needed] of debits.entries()) {
       this.pendingWithdrawals.set(acct, (this.pendingWithdrawals.get(acct) || 0n) + needed);
+    }
+    for (const f of selectedFunding) {
+      this.lockedOutpoints.set(f.key, epochId);
     }
 
     const epoch = {
@@ -291,10 +308,42 @@ class EspressoVaultAccountingNamespace {
     if (!(allowed[epoch.state] || []).includes(nextState)) {
       throw new Error(`illegal epoch state transition: ${epoch.state} -> ${nextState}`);
     }
+    if (nextState === 'rejected') {
+      // Pre-authorization rejection safely releases pending collateral holds and outpoint locks.
+      for (const [acct, debStr] of Object.entries(epoch.debits)) {
+        const deb = BigInt(debStr);
+        const pend = this.pendingWithdrawals.get(acct) || 0n;
+        if (pend < deb) throw new Error(`pending withdrawal underflow on reject for ${acct}`);
+        this.pendingWithdrawals.set(acct, pend - deb);
+      }
+      for (const k of epoch.fundingOutpoints) {
+        if (this.lockedOutpoints.get(k) === epoch.epochId) {
+          this.lockedOutpoints.delete(k);
+        }
+      }
+      epoch.state = 'rejected';
+      this.assertConservation();
+      return epoch;
+    }
     if (nextState === 'authorized') {
+      // Fail-closed: every funding outpoint must still be active and unreserved before sticky reservation.
       for (const k of epoch.fundingOutpoints) {
         const u = this.activeOutpoints.get(k);
-        if (u) u.disclosureState = 'reserved';
+        if (!u) {
+          throw new Error(`cannot authorize epoch ${epochId}: funding outpoint ${k} is missing or spent`);
+        }
+        if (u.disclosureState !== 'unreserved') {
+          throw new Error(`cannot authorize epoch ${epochId}: funding outpoint ${k} is already ${u.disclosureState}`);
+        }
+      }
+      for (const k of epoch.fundingOutpoints) {
+        this.activeOutpoints.get(k).disclosureState = 'reserved';
+      }
+    }
+    if (nextState === 'quarantined') {
+      for (const k of epoch.fundingOutpoints) {
+        const u = this.activeOutpoints.get(k);
+        if (u) u.disclosureState = 'quarantined';
       }
     }
     epoch.state = nextState;
@@ -304,13 +353,21 @@ class EspressoVaultAccountingNamespace {
   confirmAndReconcileEpoch(epochId, { txid, blockHash, blockHeight }) {
     const epoch = this.epochs.get(String(epochId));
     if (!epoch) throw new Error(`unknown epochId: ${epochId}`);
-    if (epoch.state === 'authorized' || epoch.state === 'reorg_pending') {
-      epoch.state = 'confirmed';
-    }
-    if (epoch.state !== 'confirmed') {
+    if (epoch.state !== 'authorized' && epoch.state !== 'reorg_pending' && epoch.state !== 'confirmed') {
       throw new Error(`epoch ${epochId} must be authorized/confirmed before reconciliation, got ${epoch.state}`);
     }
-    const normTxid = String(txid).toLowerCase();
+    const normTxid = String(txid || '').toLowerCase();
+    if (!/^[0-9a-f]{64}$/.test(normTxid)) {
+      throw new Error(`invalid confirmation txid: ${txid}`);
+    }
+    // Fail-closed PQSB exact-bytes reorg invariant: never silently overwrite a previously confirmed txid!
+    if (epoch.confirmedTxid && epoch.confirmedTxid !== normTxid) {
+      epoch.state = 'quarantined';
+      throw new Error(
+        `PQSB reorg conflict: epoch ${epochId} already confirmed under ${epoch.confirmedTxid}; conflicting txid ${normTxid} quarantined`
+      );
+    }
+    epoch.state = 'confirmed';
     // Apply final ledger burns + UTXO rollover exactly once
     if (!epoch.confirmedTxid) {
       for (const [acct, debStr] of Object.entries(epoch.debits)) {
@@ -332,6 +389,7 @@ class EspressoVaultAccountingNamespace {
         const u = this.activeOutpoints.get(k);
         if (u) this.usedPoolDigests.add(u.commitmentPoolDigest);
         this.activeOutpoints.delete(k);
+        this.lockedOutpoints.delete(k);
         this.spentOutpoints.add(k);
       }
       const residual = BigInt(epoch.residualSats);
