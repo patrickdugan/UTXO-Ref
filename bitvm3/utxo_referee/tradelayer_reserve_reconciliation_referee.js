@@ -45,6 +45,9 @@ const {
 const {
   reservedSatsFromTaprootReserveVaultSet
 } = require('./taproot_reserve_vault');
+const {
+  reservedSatsFromEspressoReserveVaultSet
+} = require('./utxoref_v2_espresso_profile');
 
 // Default staleness window: 6 blocks (~15 min at Litecoin's ~2.5 min target
 // block time). Deliberately tight - this is a mitigation for "reserve proof
@@ -113,6 +116,20 @@ function resolveReserve(reserve) {
     return {
       reservedSats: vaultSummary.reservedSats,
       reserveSourceKind: 'taproot-reserve-vault-set',
+      reserveSourceHash: sha256Hex(reserve),
+      reserveEvidenceSummary: {
+        vaultSetHash: vaultSummary.vaultSetHash,
+        countedVaultCount: vaultSummary.countedVaultCount,
+        rejectedVaultCount: vaultSummary.rejectedVaultCount
+      }
+    };
+  }
+
+  if (reserve.kind === 'espresso-reserve-vault-set') {
+    const vaultSummary = reservedSatsFromEspressoReserveVaultSet(reserve);
+    return {
+      reservedSats: vaultSummary.reservedSats,
+      reserveSourceKind: 'espresso-reserve-vault-set',
       reserveSourceHash: sha256Hex(reserve),
       reserveEvidenceSummary: {
         vaultSetHash: vaultSummary.vaultSetHash,

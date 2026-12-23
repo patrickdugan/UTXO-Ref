@@ -4,6 +4,9 @@ import UTXORefFormal.Adaptor
 import UTXORefFormal.TxSet
 import UTXORefFormal.OneShot
 import UTXORefFormal.BitVM
+import UTXORefFormal.EspressoProfile
+import UTXORefFormal.EspressoAccounting
+import UTXORefFormal.WhirClearingV3
 
 /-!
 # UTXO-Ref: Lean models of the pilot's security-critical code

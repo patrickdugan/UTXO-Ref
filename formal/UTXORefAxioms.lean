@@ -1,5 +1,8 @@
 import UTXORefFormal.Signer
 import UTXORefFormal.BitVM
+import UTXORefFormal.EspressoProfile
+import UTXORefFormal.EspressoAccounting
+import UTXORefFormal.WhirClearingV3
 
 /-!
 # The two cryptographic assumptions
@@ -102,5 +105,38 @@ theorem deployed_hash_binding : BitVM.HashBinding sha256 := sha256_binding
 theorem deployed_wire_preimage_unique (w : BitVM.Wire Nat) (b : Bool) (p p' : List Nat)
     (h1 : sha256 p = w.sel b) (h2 : sha256 p' = w.sel b) : p = p' :=
   BitVM.hashBinding_preimage_unique sha256 deployed_hash_binding w b p p' h1 h2
+
+/-! ## Espresso vault manifests & withdrawal epoch statements for deployed SHA-256 -/
+
+/-- A manifest digest built as SHA-256 of an injective canonical-JSON encoding binds the
+exact `VaultManifestCore` (`verifyEspressoReserveVaultManifest`). -/
+theorem deployed_espresso_manifest_hash_binds_core
+    (enc : EspressoProfile.VaultManifestCore → List Nat)
+    (henc : ∀ x y, enc x = enc y → x = y)
+    (deriveP2wsh : EspressoProfile.Hash → EspressoProfile.Bytes)
+    (m₁ m₂ : EspressoProfile.VaultManifest)
+    (h1 : (EspressoProfile.verifyVaultManifest (fun c => sha256 (enc c)) deriveP2wsh m₁).ok = true)
+    (h2 : (EspressoProfile.verifyVaultManifest (fun c => sha256 (enc c)) deriveP2wsh m₂).ok = true)
+    (hEq : m₁.manifestHash = m₂.manifestHash) :
+    m₁.core = m₂.core :=
+  EspressoProfile.verifyVaultManifest_hash_binds_core
+    (fun c => sha256 (enc c)) deriveP2wsh (fun x y h => henc x y (sha256_binding _ _ h))
+    m₁ m₂ h1 h2 hEq
+
+/-- A withdrawal epoch statement digest built as SHA-256 of an injective domain-separated
+canonical-JSON encoding binds the exact `EpochStatementCore`
+(`verifyTradeLayerWithdrawalEpochStatement`). -/
+theorem deployed_espresso_statement_binds_core
+    (enc : EspressoProfile.EpochStatementCore → List Nat)
+    (henc : ∀ x y, enc x = enc y → x = y)
+    (hashProposal : EspressoProfile.EpochStatementCore → EspressoProfile.Hash → EspressoProfile.Hash)
+    (s₁ s₂ : EspressoProfile.EpochStatement)
+    (h1 : EspressoProfile.verifyEpochStatement (fun c => sha256 (enc c)) hashProposal s₁ = true)
+    (h2 : EspressoProfile.verifyEpochStatement (fun c => sha256 (enc c)) hashProposal s₂ = true)
+    (hEq : s₁.statementDigest = s₂.statementDigest) :
+    s₁.core = s₂.core :=
+  EspressoProfile.verifyEpochStatement_binds_core
+    (fun c => sha256 (enc c)) hashProposal (fun x y h => henc x y (sha256_binding _ _ h))
+    s₁ s₂ h1 h2 hEq
 
 end UTXORefAxioms

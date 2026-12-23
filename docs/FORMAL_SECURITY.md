@@ -813,6 +813,51 @@ tampered reveal rejected) and `bitvm_assertion_graph_v2.test.js:312-370` (window
 accepted; terminal-output fraud with clean gates and inputs; input-binding fraud with clean gates;
 leaf counts 10 and 9).
 
+## 6. Espresso authorization profiles & withdrawal epoch statements — `formal/UTXORefFormal/EspressoProfile.lean`
+
+Model of `utxoref_v2_espresso_profile.js` (profile script/op limits, `verifyEspressoReserveVaultManifest`, `buildEspressoReserveVaultSet`), `utxoref_v2_espresso_statement.js` (`verifyTradeLayerWithdrawalEpochStatement`), and `utxoref_v2_whir_verifier.js` (`buildTestnet4WhirVerifierConfig`).
+
+| Lean theorem | Statement | Code |
+| --- | --- | --- |
+| `EspressoProfile.limitsForProfile_maxCountedOps` | Every authorization profile enforces the Bitcoin consensus ceiling `maxCountedOps = 201`. | `utxoref_v2_espresso_profile.js:27-43, :330-334` |
+| `EspressoProfile.verifyVaultManifest_rejects_over_201_ops` | Any vault manifest exceeding 201 counted opcodes (including naive 202-op inline multisig) is refused under every profile. | `utxoref_v2_espresso_profile.js:517-524` |
+| `EspressoProfile.verifyVaultManifest_standard_bounds` | Any accepted manifest under a standard-relay Espresso profile satisfies `1 ≤ witnessScriptBytes ≤ 3600`, `1 ≤ countedOps ≤ 201`, and `1 ≤ witnessStackItems ≤ 100`. | `utxoref_v2_espresso_profile.js:517-524` |
+| `EspressoProfile.verifyVaultManifest_qualification_honest` | Every accepted manifest has `productionQualified = false` and `postQuantumCertified = false`. | `utxoref_v2_espresso_profile.js:525-527` |
+| `EspressoProfile.verifyVaultManifest_countable_iff_unreserved` | An accepted manifest is countable for new withdrawal reserve capacity iff `disclosureState = .unreserved` (reserved, confirmed, and quarantined vaults are excluded). | `utxoref_v2_espresso_profile.js:528-531` |
+| `EspressoProfile.buildVaultSet_unique_and_exact` | Every accepted reserve vault set has duplicate-free funding outpoints, duplicate-free PQSB `commitmentPoolDigest`s, and `reservedSats` equal to the exact sum of unreserved vaults. | `utxoref_v2_espresso_profile.js:546-621` |
+| `EspressoProfile.verifyEpochStatement_sound` | Every verified withdrawal epoch statement satisfies exact conservation `payoutTotal + residual + fee = fundingTotal`, aligns with the EspressoVM `ProofStatement`, and keeps `tradelayerEconomicValidityVerified = false` and all qualification flags `false`. | `utxoref_v2_espresso_statement.js:322-434` |
+| `EspressoProfile.testnet4_asset_symbol_distinct_from_signet` | Bitcoin Testnet4 uses `rBTC-TESTNET4-SAT`, distinct from Signet's `rBTC-SIGNET-SAT`. | `utxoref_v2_espresso_accounting.js:55-60` (after fix) |
+| `EspressoProfile.buildTestnet4Config_forbids_public_broadcast`, `buildTestnet4Config_safe_defaults` | `buildTestnet4WhirVerifierConfig` unconditionally rejects `allowPublicBroadcast = true` and fixes `opReturnMarkerSats = 0`, `unsignedWithdrawalBytes = 209`, `strictInteractiveMinBits = 96`, `pureCpuZeroCuda = true`, `pinnedVkCount = 6`, `productionQualified = false`. | `utxoref_v2_whir_verifier.js:163-217` |
+| `UTXORefAxioms.deployed_espresso_manifest_hash_binds_core`, `deployed_espresso_statement_binds_core` | Under `sha256_binding` and injective canonical-JSON encoding, equal manifest/statement digests bind equal cores. | `utxoref_v2_espresso_profile.js:498-501`, `utxoref_v2_espresso_statement.js:331-334` |
+
+## 7. Espresso deposit-to-withdrawal accounting & conservation — `formal/UTXORefFormal/EspressoAccounting.lean`
+
+Model of `EspressoVaultAccountingNamespace` (`utxoref_v2_espresso_accounting.js:44-473`) after the four accounting fixes in this branch, parametric over any finite participant count `n : Nat`.
+
+| Lean theorem | Statement | Code |
+| --- | --- | --- |
+| `EspressoAccounting.init_conserves` | An empty network namespace satisfies all three conservation invariants and per-account solvency. | `utxoref_v2_espresso_accounting.js:45-71` |
+| `EspressoAccounting.observeDeposit_preserves_conserves`, `reserveCollateral_preserves_conserves`, `releaseCollateral_preserves_conserves`, `transfer_preserves_conserves` | Crediting fresh deposits, reserving/releasing collateral, and bilateral TradeLayer transfers preserve exact historical, liability, and withdrawal-match conservation. | `utxoref_v2_espresso_accounting.js:82-155` |
+| `EspressoAccounting.prepareEpoch_rejects_duplicate_funding` | Duplicate outpoints in `fundingOutpoints` are refused before balance mutation. | `utxoref_v2_espresso_accounting.js:169-174` (after fix) |
+| `EspressoAccounting.prepareEpoch_rejects_concurrent_lock` | Outpoints already bound in `lockedOutpoints` by another active epoch are refused. | `utxoref_v2_espresso_accounting.js:175-178` (after fix) |
+| `EspressoAccounting.prepareEpoch_preserves_conserves` | Epoch preparation preserves conservation and forbids residual rollover pools from reusing any spent or input PQSB `commitmentPoolDigest`. | `utxoref_v2_espresso_accounting.js:157-285` |
+| `EspressoAccounting.rejectEpoch_preserves_conserves` | Pre-authorization epoch rejection releases exact `pendingWithdrawals` per account and frees `lockedOutpoints` without collateral leak. | `utxoref_v2_espresso_accounting.js:311-325` (after fix) |
+| `EspressoAccounting.confirmFirst_preserves_conserves` | First confirmation atomically burns `pending` and `balances`, credits `confirmedByAcct`, retires funding outpoints & pools, rolls over residual UTXO, and preserves all three conservation laws. | `utxoref_v2_espresso_accounting.js:360-415` |
+| `EspressoAccounting.confirmAfterReorg_conflict_quarantines`, `confirmAfterReorg_same_txid_preserves_conserves` | Post-reorg confirmation with a conflicting `txid ≠ confirmedTxid` transitions fail-closed to `quarantined` without overwriting `confirmedTxid`; identical `txid` is idempotent. | `utxoref_v2_espresso_accounting.js:354-361` (after fix) |
+| `EspressoAccounting.every_reachable_namespace_conserves` | Inductive reachability theorem: every namespace state reachable by any finite sequence of deposits, reserves, releases, transfers, prepares, rejections, confirmations, and reorgs satisfies exact 3-way satoshi conservation (`Conserves.available_reserved_pending_sum`). | `utxoref_v2_espresso_accounting.js` |
+
+## 8. 6-proof pure-CPU WHIR V3 verifier & sticky OTS state machine — `formal/UTXORefFormal/WhirClearingV3.lean`
+
+Model of `verifyWhirCrossProofLinkageV3`, `verifyWhirClearingReportV3` (`utxoref_v2_whir_verifier.js:263-425`, after Bug 5 hardening), EspressoVM's `DurableSQLiteLedger` sticky reservation machine, and `OtsSpendLedger`.
+
+| Lean theorem | Statement | Code |
+| --- | --- | --- |
+| `WhirClearingV3.verifyCrossProofLinkageV3_iff` | `verifyWhirCrossProofLinkageV3 = true` holds iff all 12 cross-proof public-input bridges across the 5 V3 circuits hold simultaneously. | `utxoref_v2_whir_verifier.js:263-285` |
+| `WhirClearingV3.verifyClearingReportV3_sound` | Any accepted V3 report establishes all 12 cross-proof bridges, all 6 pinned pure-CPU WHIR VKs (`>= 96`-bit soundness, `16/16` parser controls), 3-signer unanimity on `unsigned_sha256` & `fingerprint` with distinct per-role policies, `oracle_top[0..32]` genesis hash binding, `allowPublicBroadcast = false`, and strict `false` qualification flags. | `utxoref_v2_whir_verifier.js:287-425` (after fix) |
+| `WhirClearingV3.verifyClearingReportV3_rejects_broken_linkage`, `verifyClearingReportV3_rejects_signer_divergence` | Any broken cross-proof bridge or signer divergence on `unsigned_sha256` fails closed. | `utxoref_v2_whir_verifier.js:314-390` |
+| `WhirClearingV3.sticky_reservation_permanent`, `quarantined_is_terminal` | Once a PQSB domain enters `RESERVED(fp)`, no reachable confirmation/reorg/quarantine trace can return it to `UNRESERVED` or bind any `fp' ≠ fp`; `QUARANTINED` is an absorbing terminal sink. | `espressovm.disclosure.DurableSQLiteLedger` |
+| `WhirClearingV3.ots_unique_unsigned_tx`, `ots_reserved_before_solve_no_direct_relay` | Once `reserveBeforeSolve(u)` writes ahead, every reachable `solved`/`relayed` state binds `u`, and a crashed `reservedBeforeSolve` entry cannot promote directly to `relayed`. | `hardened_vault.OtsSpendLedger` |
+
 ## Build and audit
 
 ```sh
@@ -822,14 +867,7 @@ lake env leanchecker UTXORefFormal
 lake env leanchecker UTXORefAxioms
 ```
 
-Result with the fixes, lean4 v4.35.0: `Build completed successfully (9 jobs)`,
-both `leanchecker` runs exit 0. An axiom audit over every theorem in the two namespaces (923
-declarations, `Lean.collectAxioms`) finds only `propext`, `Classical.choice` and `Quot.sound` under
-`UTXORefFormal`; the six `UTXORefAxioms` theorems add exactly one of `signatures_unforgeable`
-(`deployed_emitted_presignature_validator_signed`, `deployed_adaptor_oracles_signed_announcements`)
-or `sha256_binding` (`digest_binding_of_encoding`, `deployed_committed_cet_set_unique`,
-`deployed_hash_binding`, `deployed_wire_preimage_unique`). The only axiom declarations are those
-two. No file under `formal/` contains `sorry`, `admit` or `native_decide`.
+Result with the fixes (including the Espresso V3 modules), lean4 v4.35.0: `Build completed successfully (12 jobs)`, `lake env leanchecker UTXORefFormal` exits 0. An axiom audit over every new theorem in `UTXORefFormal.{EspressoProfile,EspressoAccounting,WhirClearingV3}` finds only `propext`, `Classical.choice` and `Quot.sound`; the two new `UTXORefAxioms` corollaries (`deployed_espresso_manifest_hash_binds_core`, `deployed_espresso_statement_binds_core`) add only the existing `sha256_binding` axiom. The repository continues to declare exactly two axioms (`signatures_unforgeable` and `sha256_binding`). No file under `formal/` contains `sorry`, `admit` or `native_decide`.
 
 ## Findings in the code
 
@@ -845,6 +883,11 @@ what holds and the finding names the gap. Details are in each section.
 | OneShot | native/dlc-signer/src/main.rs:935-979 | The signer enforces one presignature per authorization digest, not per CET sighash: two authorizations for one CET are each presigned. Kept by design: each presignature uses a fresh nonce on the same message and adaptor point, which leaks nothing, and a validator re-authorizing after a lost presignature is the recovery path. |
 | Adaptor F1, F4 | section 2 | `adaptorSign` returned a presignature with `s0 = 0` (probability about 2^-256) that its own verifier rejects; the signer accepted a two-oracle announcement set that `validateOracleSet` refuses. **Both fixed in `30bf8a5`.** |
 | Adaptor F2 | section 2 | `adaptorExtract` refuses a valid signature with a different nonce instead of returning a scalar. Kept: it never returns a wrong scalar (`adaptorExtract_sound`). |
+| EspressoAccounting E1 | `utxoref_v2_espresso_accounting.js:163-174` | `prepareWithdrawalEpoch` did not reject duplicate keys in `fundingOutpoints` (allowing double-counting of `fundingTotal`) and did not lock unreserved outpoints across concurrently prepared epochs (allowing two epochs to bind the same PQSB UTXO). **Fixed in this branch**: deduplicate check + `lockedOutpoints` exclusive binding + re-check on `authorized` (`prepareEpoch_rejects_duplicate_funding`, `prepareEpoch_rejects_concurrent_lock`). |
+| EspressoAccounting E2 | `utxoref_v2_espresso_accounting.js:278-302` | `transitionEpochState(epochId, 'rejected')` did not release `pendingWithdrawals` or outpoint locks, permanently trapping user collateral. **Fixed in this branch**: `rejected` atomically releases `epoch.debits` and `lockedOutpoints` (`rejectEpoch_preserves_conserves`). |
+| EspressoAccounting E3 | `utxoref_v2_espresso_accounting.js:304-364` | `confirmAndReconcileEpoch` after `reorg_pending` silently overwrote `epoch.confirmedTxid` when passed a conflicting `txid`, violating PQSB's exact-bytes reorg invariant. **Fixed in this branch**: conflicting post-reorg `txid` transitions the epoch fail-closed to `quarantined` (`confirmAfterReorg_conflict_quarantines`). |
+| EspressoAccounting E4 | `utxoref_v2_espresso_accounting.js:57` | `bitcoin-testnet4` namespaces were assigned asset symbol `rBTC-SIGNET-SAT` instead of `rBTC-TESTNET4-SAT`. **Fixed in this branch** (`testnet4_asset_symbol_distinct_from_signet`). |
+| WhirClearingV3 W1 | `utxoref_v2_whir_verifier.js:287-340` | `verifyWhirClearingReportV3` verified the 5 V3 circuits but omitted the 6th proof (`shz/espresso-release-pqgc05/v1` under `ESPRESSO_RELEASE_VK_PIN`), 3-signer unanimity (`unsigned_sha256`, `fingerprint`, distinct `policy_sha256`), `oracle_top[0..32]` genesis binding, and `interactive_union_bound_bits >= 96`. **Fixed in this branch** (`verifyClearingReportV3_sound`). |
 
 ## What is not proven
 
@@ -859,3 +902,7 @@ what holds and the finding names the gap. Details are in each section.
   `canonical_json` are hypotheses of the theorems that use them.
 - Signing, broadcasting, chain observation, the watchtower and the fee-rescue code are outside
   these models.
+- Cryptographic soundness of Spartan-WHIR / KoalaBear R1CS circuits (`shz-whir-verifier`), PQSB
+  hash-based one-time security, Bitcoin L1 script execution, SQLite WAL durability across OS
+  power loss, and off-chain-to-on-chain covenant enforcement (Bitcoin L1 does not verify WHIR
+  proofs in script; custody remains off-chain proof-gated) are outside these Lean models.
