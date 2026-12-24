@@ -7,6 +7,7 @@ import UTXORefFormal.BitVM
 import UTXORefFormal.EspressoProfile
 import UTXORefFormal.EspressoAccounting
 import UTXORefFormal.WhirClearingV3
+import UTXORefFormal.WhirBitVMDispute
 
 /-!
 # UTXO-Ref: Lean models of the pilot's security-critical code

@@ -858,6 +858,23 @@ Model of `verifyWhirCrossProofLinkageV3`, `verifyWhirClearingReportV3` (`utxoref
 | `WhirClearingV3.sticky_reservation_permanent`, `quarantined_is_terminal` | Once a PQSB domain enters `RESERVED(fp)`, no reachable confirmation/reorg/quarantine trace can return it to `UNRESERVED` or bind any `fp' ≠ fp`; `QUARANTINED` is an absorbing terminal sink. | `espressovm.disclosure.DurableSQLiteLedger` |
 | `WhirClearingV3.ots_unique_unsigned_tx`, `ots_reserved_before_solve_no_direct_relay` | Once `reserveBeforeSolve(u)` writes ahead, every reachable `solved`/`relayed` state binds `u`, and a crashed `reservedBeforeSolve` entry cannot promote directly to `relayed`. | `hardened_vault.OtsSpendLedger` |
 
+## 9. WHIR V3 to BitVM3 L1 dispute & KoalaBear fold bridge — `formal/UTXORefFormal/WhirBitVMDispute.lean`
+
+Model of `bitvm3/utxo_referee/utxoref_v2_whir_bitvm_dispute.js` bridging `UTXORefFormal.BitVM` (bound-predicate Taproot assertion/disprove templates, wire hashlocks, gate/input/output disprove leaves, equivocation punishment) and `UTXORefFormal.WhirClearingV3` (all 12 cross-proof bridges across the 5 V3 circuits + 6th Espresso proof), preserving the strict **no-DLC** custody boundary (`dlcOrAdaptorUsed = false`, `fullWhirL1ScriptVerified = false`, `productionQualified = false`).
+
+| Lean theorem | Statement | Code |
+| --- | --- | --- |
+| `WhirBitVMDispute.koalabear_prime_spec` | Exact arithmetic specification of KoalaBear $p = 2^{31} - 2^{24} + 1 = 2130706433$: exact numeric equality, $0 < p < 2^{31}$, canonical reduction bounds $x \bmod p < p$, and zero-ambiguity Euclidean equality for canonical representatives $< p$. | `utxoref_v2_whir_bitvm_dispute.js` (`KOALABEAR_P`, `koalaBearFoldEval`) |
+| `WhirBitVMDispute.koalaBearBitLtP_iff_lt` | Circuit B's 30-gate canonicality check `NAND(AND(x[24..30]), OR(x[0..23]))` is equivalent to $x < p$ for all 31-bit unsigned integers $x < 2^{31}$. | `utxoref_v2_whir_bitvm_dispute.js` (`koalaBearLessThanP`) |
+| `WhirBitVMDispute.koalaBearFold_no_63bit_overflow`, `koalaBearFoldValid_iff` | Neither side of Circuit B's 63-bit identity $a + \alpha \cdot b + q \cdot 2^{24} = q \cdot 2^{31} + q + y$ overflows 63 unsigned bits for any 31-bit inputs; together with canonical `< p` bounds it holds iff $a, b, \alpha, y < p$, $y = (a + \alpha \cdot b) \bmod p$, and $q = \lfloor (a + \alpha \cdot b) / p \rfloor$. | `utxoref_v2_whir_bitvm_dispute.js` (`addKoalaBearFoldSubcircuit`, `checkKoalaBearFoldTuple`) |
+| `WhirBitVMDispute.evidence_spendable_by_challenger` | Any `BitVM.Evidence` returned by `BitVM.selectFraud` carries concrete revealed preimages satisfying `BitVM.Spendable H (BitVM.Revealed tr)` against its committed Tapscript disprove leaf. | `utxoref_v2_whir_bitvm_dispute.js` (`selectWhirFraudEvidence`, `buildWhirBitvmDisproveTx`) |
+| `WhirBitVMDispute.honest_whir_bitvm_claim_unslashable` | Any honest WHIR V3 claim passing `verifyCrossProofLinkageV3` and `koalaBearFoldValid` with a gate-consistent trace on verifier-derived inputs yields a built `BitVM.Template` with `selectFraud = none`, `bindingFrauds = (0, 0)`, and zero spendable disprove leaves (`BitVM.honest_disprove_leaves_unspendable`). | `utxoref_v2_whir_bitvm_dispute.js` (`buildWhirBitvmClaimSession`, `countSpendableDisproveLeaves`) |
+| `WhirBitVMDispute.fraudulent_whir_linkage_slashable` | Any WHIR claim violating any of the 12 cross-proof bridges (`¬ All12BridgesHold`) or terminal binding produces concrete `BitVM.Evidence` whose Taproot disprove leaf is in `T.leaves` and spendable by any 1-of-N challenger. | `utxoref_v2_whir_bitvm_dispute.js` (`addWhirLinkageSubcircuit`, `buildWhirBitvmDisproveTx`) |
+| `WhirBitVMDispute.fraudulent_koalabear_gate_slashable`, `fraudulent_koalabear_fold_slashable` | Any inconsistent KoalaBear fold gate evaluation makes its exact Taproot gate-disprove leaf (`Leaf.gate ... ∈ T.leaves`) returned by `findGateDisprove` and spendable on L1; any invalid KoalaBear fold tuple (`koalaBearFoldValid = false`) always yields a committed spendable disprove leaf. | `utxoref_v2_whir_bitvm_dispute.js` (`addKoalaBearFoldSubcircuit`, `buildWhirBitvmDisproveTx`) |
+| `WhirBitVMDispute.equivocating_whir_operator_slashable`, `equivocation_script_unspendable_honest`, `equivocation_script_spendable_on_dual_reveal` | Any operator publishing a conflicting bit preimage for any WHIR circuit wire makes a committed `BitVM` disprove leaf spendable (via `BitVM.equivocation_always_punishable`); explicit dual-preimage equivocation leaves `[hash0, hash1]` are unspendable on honest single-reveal traces and immediately spendable upon dual reveal. | `utxoref_v2_whir_bitvm_dispute.js` (`buildEquivocationDisproveLeavesV2`, `findEquivocationDisproveV2`) |
+
+Concrete `decide` examples in `WhirBitVMDispute.Examples` mirror `utxoref_v2_whir_bitvm_dispute.test.js` (`KOALABEAR_P = 2130706433`, the real `a67ffa7f` KoalaBear fold tuple `(510223063, 858392648, 317379016, 1697881908, 127861731)`, max boundary `(p - 1, p - 1, p - 1, 0, p - 1)`, rejection of tampered `y + 1 mod p`, rejection of non-canonical `y = p` despite satisfying the 63-bit linear equation, and honest/bad-gate/bad-linkage BitVM3 combiner checks).
+
 ## Build and audit
 
 ```sh
@@ -867,7 +884,7 @@ lake env leanchecker UTXORefFormal
 lake env leanchecker UTXORefAxioms
 ```
 
-Result with the fixes (including the Espresso V3 modules), lean4 v4.35.0: `Build completed successfully (12 jobs)`, `lake env leanchecker UTXORefFormal` exits 0. An axiom audit over every new theorem in `UTXORefFormal.{EspressoProfile,EspressoAccounting,WhirClearingV3}` finds only `propext`, `Classical.choice` and `Quot.sound`; the two new `UTXORefAxioms` corollaries (`deployed_espresso_manifest_hash_binds_core`, `deployed_espresso_statement_binds_core`) add only the existing `sha256_binding` axiom. The repository continues to declare exactly two axioms (`signatures_unforgeable` and `sha256_binding`). No file under `formal/` contains `sorry`, `admit` or `native_decide`.
+Result with the fixes (including the Espresso V3 and WHIR BitVM3 dispute modules), lean4 v4.35.0: `Build completed successfully (13 jobs)`, `lake env leanchecker UTXORefFormal` and `lake env leanchecker UTXORefAxioms` exit 0. An axiom audit over every new theorem in `UTXORefFormal.{EspressoProfile,EspressoAccounting,WhirClearingV3,WhirBitVMDispute}` finds only `propext`, `Classical.choice` and `Quot.sound`; the two `UTXORefAxioms` corollaries (`deployed_espresso_manifest_hash_binds_core`, `deployed_espresso_statement_binds_core`) add only the existing `sha256_binding` axiom. The repository continues to declare exactly two axioms (`signatures_unforgeable` and `sha256_binding`). No file under `formal/` contains `sorry`, `admit` or `native_decide`.
 
 ## Findings in the code
 
@@ -904,5 +921,13 @@ what holds and the finding names the gap. Details are in each section.
   these models.
 - Cryptographic soundness of Spartan-WHIR / KoalaBear R1CS circuits (`shz-whir-verifier`), PQSB
   hash-based one-time security, Bitcoin L1 script execution, SQLite WAL durability across OS
-  power loss, and off-chain-to-on-chain covenant enforcement (Bitcoin L1 does not verify WHIR
-  proofs in script; custody remains off-chain proof-gated) are outside these Lean models.
+  power loss, and off-chain-to-on-chain covenant enforcement (Bitcoin L1 does not verify full
+  ~2M-constraint-per-circuit WHIR polynomial proofs in script; custody of the underlying
+  clearing settlement remains off-chain proof-gated while the BitVM3 bridge enforces bond
+  custody and slashing of disputed linkage/KoalaBear fold sub-circuits) are outside these Lean
+  models.
+- In `WhirBitVMDispute.lean`, full 6-proof (`~8.95M`-constraint) Spartan-WHIR polynomial /
+  sumcheck / Merkle verification, gate-level synthesis equivalence between the JS netlist builder
+  and `whirBitvmClaimPredicate`, 1-of-N honest challenger liveness, and Bitcoin mempool fee
+  griefing / pinning during the `>= 6`-block CSV challenge window are explicitly outside what is
+  proven.
