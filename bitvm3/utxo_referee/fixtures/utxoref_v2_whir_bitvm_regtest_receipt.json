@@ -1,0 +1,506 @@
+{
+  "schema": "utxoref-whir-v3-bitvm3-regtest-e2e-receipt/v1",
+  "status": "PASS",
+  "qualification": {
+    "productionQualified": false,
+    "fullWhirL1ScriptVerified": false,
+    "dlcOrAdaptorSignaturesUsed": false,
+    "custodyAuthorized": false,
+    "mainnetFundedVerdictBinding": false
+  },
+  "custodyBoundary": {
+    "model": "bitvm3-nums-taproot-assertion-disprove-no-dlc",
+    "internalKeyPolicy": "deterministic-nums-no-keypath-v2",
+    "internalXonly": "d556900d0d4dbf64b541ff6d5cb0477f560758afe869f7853ce31efe4d19b4c2",
+    "keyPathSpendable": false,
+    "dlcOrAdaptorSignaturesUsed": false,
+    "l1EnforcedScope": "WHIR V3 12-bridge linkage + 6 pinned VKs + statement digest binding + 31-bit KoalaBear fold-check sub-circuit + wire equivocation + BIP68 CSV challenge window",
+    "offchainQuorumScope": "Full 6-proof Spartan-WHIR verification (~8.95M V3 R1CS constraints + Espresso release proof) via pure-CPU shz-whir-verifier"
+  },
+  "sourceWhirV3Claim": {
+    "sourceRepo": "TradeLayer-Rust",
+    "sourceCommit": "a67ffa7f2471af1631f0b55a19550f7553ce49d2",
+    "sourceSchema": "tl-espresso-whir-testnet-1000block-liquidation-report-v1",
+    "mode": "testnet_clearing_v3",
+    "sourceNetwork": "signet",
+    "sourceGenesisHash": "00000008819873e925422c1ff0f99f7cc9bbb232af63a077a480a3633bee1ef6",
+    "sourceSettlementTxid": "0eee552524b010d7757f5f60538aae3036168a9f9ed7c25a27bfa395e2ea3d40",
+    "statementDigest": "510f552fe4d75f1f3d75d9247552860cf3d78e2cf62b16f5e5c433c7c384957f",
+    "checkpointDigest": "1e1878213b3e36b61250c5f392a735564e5c9db548b6532a845c331257025b7a",
+    "whirRecordSha256": "93b1a38a672d6e47fc05a9aa1a6f8b4e9c126b3d6e57658e257e329bb0b8f0a2",
+    "expectedVkSetDigest": "23fd5deb8eede274dc9d98dc0f3397762a3fb3489ba7892369ac2782ba7c4c4c",
+    "claimedStatementDigest": "b949178a78ba517decd3e72d84ec80e8451ef864eb3ae9e0a885844e8e250a74",
+    "claimDigest": "c3c793d99713b0c4fb67f18cb3bbbe278f3bd04e7889491d43ba84ea21be57e2",
+    "linkageChecksPassed": 12,
+    "winnerPaidSats": "595000",
+    "residualSats": "402500",
+    "feeSats": "2500",
+    "koalaBearPrime": 2130706433,
+    "koalaFold": {
+      "a": 510223063,
+      "b": 858392648,
+      "alpha": 317379016,
+      "y": 1697881908,
+      "q": 127861731
+    },
+    "bridges": [
+      {
+        "index": 0,
+        "name": "oracle_handoff_digest",
+        "leftDigest": "cb0926ffbf633be3a2e4e39ae78e9f3603a98687a3e4dcd3f9247f0ba51341fc",
+        "rightDigest": "cb0926ffbf633be3a2e4e39ae78e9f3603a98687a3e4dcd3f9247f0ba51341fc",
+        "exactMatch": true
+      },
+      {
+        "index": 1,
+        "name": "attestation_root",
+        "leftDigest": "d6e84b2c1745cf0b5ada7251c63d5ad2bdcdb05b809d889a3fcd4247913d6b04",
+        "rightDigest": "d6e84b2c1745cf0b5ada7251c63d5ad2bdcdb05b809d889a3fcd4247913d6b04",
+        "exactMatch": true
+      },
+      {
+        "index": 2,
+        "name": "checkpoint_digest",
+        "leftDigest": "e11ca50db81a1525d2b7c1a20f112583fc17e24bb7f96f5aaa1d8242261846e4",
+        "rightDigest": "e11ca50db81a1525d2b7c1a20f112583fc17e24bb7f96f5aaa1d8242261846e4",
+        "exactMatch": true
+      },
+      {
+        "index": 3,
+        "name": "statement_digest",
+        "leftDigest": "d79c4168b5531ad6c2a9034118599f76e93a7f736c94b224a27de502ec5e26b8",
+        "rightDigest": "d79c4168b5531ad6c2a9034118599f76e93a7f736c94b224a27de502ec5e26b8",
+        "exactMatch": true
+      },
+      {
+        "index": 4,
+        "name": "deposit_merkle_root",
+        "leftDigest": "eac20410eaf275e75cb5e04f540919dcc056e00d5b8c07e0ac7c45325cd0231c",
+        "rightDigest": "eac20410eaf275e75cb5e04f540919dcc056e00d5b8c07e0ac7c45325cd0231c",
+        "exactMatch": true
+      },
+      {
+        "index": 5,
+        "name": "checkpoint_merkle_root",
+        "leftDigest": "de8da136807d40a6b468e3d4a5a42bfe41be7ebd8ba5eabd715a4a402f189269",
+        "rightDigest": "de8da136807d40a6b468e3d4a5a42bfe41be7ebd8ba5eabd715a4a402f189269",
+        "exactMatch": true
+      },
+      {
+        "index": 6,
+        "name": "prev_height_and_hash",
+        "leftDigest": "0900d230b65b07279f06d0547839eb9955e30c73edec8d841f3dd9537a613a59",
+        "rightDigest": "0900d230b65b07279f06d0547839eb9955e30c73edec8d841f3dd9537a613a59",
+        "exactMatch": true
+      },
+      {
+        "index": 7,
+        "name": "checkpoint_height_and_hash",
+        "leftDigest": "54efe7692fd57e74e2e8d122da639b62523dbe36ac2ad0efb3d54f75c76e5d7c",
+        "rightDigest": "54efe7692fd57e74e2e8d122da639b62523dbe36ac2ad0efb3d54f75c76e5d7c",
+        "exactMatch": true
+      },
+      {
+        "index": 8,
+        "name": "expiry_height",
+        "leftDigest": "b4768f60349aba457c5b231d06ea33c64998aec0a1bbabcc7776903c6701c5f5",
+        "rightDigest": "b4768f60349aba457c5b231d06ea33c64998aec0a1bbabcc7776903c6701c5f5",
+        "exactMatch": true
+      },
+      {
+        "index": 9,
+        "name": "tx_locktime_209b",
+        "leftDigest": "7c569d6f43bb838496b7b9f55b415a07da0aa46b230f0fc9a8ee20b0478666ec",
+        "rightDigest": "7c569d6f43bb838496b7b9f55b415a07da0aa46b230f0fc9a8ee20b0478666ec",
+        "exactMatch": true
+      },
+      {
+        "index": 10,
+        "name": "funding_coins",
+        "leftDigest": "49b5acfdc411dd6fd11c4894c694784a0e943eab3c5c8d98823adec99d8fc6c7",
+        "rightDigest": "49b5acfdc411dd6fd11c4894c694784a0e943eab3c5c8d98823adec99d8fc6c7",
+        "exactMatch": true
+      },
+      {
+        "index": 11,
+        "name": "block_tx_batch_digest",
+        "leftDigest": "5adc2c0c5f989b4acaa8d02122ca8defb745963f4ccefc5ef7d1371c10b0c94b",
+        "rightDigest": "5adc2c0c5f989b4acaa8d02122ca8defb745963f4ccefc5ef7d1371c10b0c94b",
+        "exactMatch": true
+      }
+    ]
+  },
+  "bitcoinNode": {
+    "subversion": "/Satoshi:31.1.0/",
+    "chain": "regtest",
+    "acceptnonstdtxn": 0,
+    "txindex": 1,
+    "connections": 0,
+    "listen": false,
+    "walletDisabledVerifyChain": {
+      "walletEnabled": false,
+      "verifychainLevel": 4,
+      "verifychainNblocks": 0,
+      "verifychainOk": true,
+      "verifychainMs": 496,
+      "blocks": 123,
+      "bestBlockHash": "2907cba62fb064aec66867b3882ed0ff835017c5a15af8634502e27b9ed99ec1",
+      "confirmedTransactionsVerified": 8
+    }
+  },
+  "unifiedCircuitSummary": {
+    "circuitId": "utxoref-whir-v3-koalabear-combined-v1",
+    "predicatePolicy": "verifier-derived-inputs-terminal-one-v1",
+    "challengeCsvBlocks": 6,
+    "recoveryCsvBlocks": 144,
+    "operatorXonly": "867698c8917c53c16bd7f77ed96a43757da51ef5bdee51e7d48353714cfbcc19",
+    "challengerXonly": "d07c64c5f7319b38a5d478d6d4539d930a5ac54fd706f0ade597c799fe3f4728",
+    "counts": {
+      "wires": 7763,
+      "primaryInputs": 619,
+      "gates": 7144,
+      "gateDisproveLeaves": 28002,
+      "inputDisproveLeaves": 619,
+      "outputDisproveLeaves": 1,
+      "equivocationDisproveLeaves": 7763,
+      "totalDisproveLeaves": 36385,
+      "traceCommitmentLeaves": 1,
+      "timeoutSettlementLeaves": 1,
+      "totalLeaves": 36387,
+      "minMerkleDepth": 15,
+      "maxMerkleDepth": 16
+    }
+  },
+  "liveExecutionPaths": {
+    "path1_honestTimeoutSettlement": {
+      "outcome": "SETTLED_AFTER_CSV",
+      "traceRoot": "9d8460126298d7b391bb854dc5b37b1b1e086f3049493b8c0f5e5719bf05cb05",
+      "assertionTreeRoot": "0adb6a2ef0f16a3edba203de0a4cfb4eee37df009b4f2697f5a0d1361945d856",
+      "p2trScriptPubKey": "512040bdaf886749724c62755fa5625d8a54f4c15b6c32e196181965554a10c557d8",
+      "terminalOutputBit": 1,
+      "selectFraudEvidenceNull": true,
+      "spendableDisproveLeaves": 0,
+      "prematureCsvControl": {
+        "confirmationsAtAttempt": 1,
+        "requiredCsvBlocks": 6,
+        "mempoolAllowed": false,
+        "rejectReason": "non-BIP68-final"
+      },
+      "fundingTx": {
+        "txid": "7243b939a3d6594274913b6a909e52455426525502de40c9419510739c7e639c",
+        "wtxid": "c7cf25ce8af733d032fdfbce29fb763240116b77687a4ac2510065a179f3db3d",
+        "vout": 0,
+        "amountSats": 100000,
+        "blockHash": "45efde899f27d0b6eb540be31b65ffc9b65c68a753aa6bdb056d72448fb7d737",
+        "vsize": 153,
+        "weight": 609,
+        "mempoolAccepted": true
+      },
+      "timeoutSettlementTx": {
+        "txid": "f0d0abf87292e2051572714ad0ae44b76a56767ab8fb9ee5970dfe193fc83152",
+        "wtxid": "98a2ed9f48aebb019657bcdee41ed315cd717b53e1439e68a16d6fa9f2f1717a",
+        "blockHash": "51e7c500bd141fe0d04e64442462840df22ea231e453d36104f6851f2eb30341",
+        "blockHeight": 117,
+        "vsize": 238,
+        "weight": 950,
+        "sizeBytes": 704,
+        "mempoolAccepted": true,
+        "mempoolFeeSats": 1500,
+        "miningMethod": "mempool_generatetoaddress",
+        "leafId": "timeout-settlement",
+        "leafKind": "timeout-settlement-csv-v2",
+        "leafHash": "9efba77e7fba5268a4514eddde880b46e6945cf627eba7a110502371c289d3f7",
+        "merkleDepth": 15,
+        "csvBlocks": 6,
+        "nSequence": 6,
+        "scriptBytes": 37,
+        "controlBlockBytes": 513,
+        "witnessItemCount": 3,
+        "witnessBytes": 614,
+        "payoutSats": "98500"
+      }
+    },
+    "path2_forgedWhirLinkageSlashing": {
+      "outcome": "SLASHED_ON_L1_INPUT_BINDING",
+      "tamperedWire": "whir_b00_lhs_0",
+      "expectedBit": 1,
+      "operatorClaimedBit": 0,
+      "traceRoot": "357441d4bbc39cb8e0291d11e512ff6ab5844a75afb8286bde7b526b2a998cc4",
+      "assertionTreeRoot": "a79bdac993fe0bb22b79c7998260738d4a0e095af21f1ddb21d514e013949581",
+      "p2trScriptPubKey": "5120d6d9952cccbfad48f82f3b658a2093452722e20a981b3fdd36a0b3ee60f9da37",
+      "fundingTx": {
+        "txid": "5548bc47ed19ed6fedd12f3b46eaa05e3cffe97ef74dbc9570b7461404a01d58",
+        "wtxid": "dfad6008f641f45b70bb08a48cd9b376f039710005f26b692999d0e51319a44c",
+        "vout": 0,
+        "amountSats": 100000,
+        "blockHash": "0386301f555fecb5da476abcab56f76156f09c8bad0cbdd6b61adbbfab38fa8b",
+        "vsize": 153,
+        "weight": 609,
+        "mempoolAccepted": true
+      },
+      "disproveSlashingTx": {
+        "txid": "f0004ba5685ba77b38130abdfa70579270447819ce76575b5b6e338cfb2c778c",
+        "wtxid": "0d889f3d536a5ae2e938fd4e172ced4247689c09fc87b18dbcb054cf7c881add",
+        "blockHash": "3a229f1f496cae14c36acbc9908377c51a8644d4449742b836751a28703f7e3e",
+        "blockHeight": 119,
+        "vsize": 254,
+        "weight": 1015,
+        "sizeBytes": 769,
+        "mempoolAccepted": true,
+        "mempoolFeeSats": 1500,
+        "miningMethod": "mempool_generatetoaddress",
+        "fraudKind": "utxoref_bitvm_input_disprove_v2",
+        "leafId": "input:whir_b00_lhs_0:0",
+        "leafKind": "input-binding-disprove-v2",
+        "leafHash": "09d87c39ddda7f4f41226bef542d8aa532100787c85ff11d431d4321ff737bf4",
+        "merkleDepth": 15,
+        "scriptBytes": 69,
+        "controlBlockBytes": 513,
+        "witnessItemCount": 4,
+        "witnessBytes": 678,
+        "payoutSats": "98500"
+      }
+    },
+    "path3_koalaBearFoldGateSlashing": {
+      "outcome": "SLASHED_ON_L1_KOALABEAR_GATE",
+      "koalaBearPrime": 2130706433,
+      "tamperedGateIndex": 937,
+      "tamperedGate": {
+        "index": 937,
+        "type": "xor",
+        "inputs": [
+          "wb_xor_935",
+          "wb_or_934"
+        ],
+        "output": "wb_xor_936"
+      },
+      "traceRoot": "b1c7684d8564c2cf61fa42580c50a2e44b98aef24c2e1f249aa7e0499c240be8",
+      "assertionTreeRoot": "1857fc232d11ddef8a65ffce1eaec9c4e751de4f003c570186a7da70f0fbe552",
+      "p2trScriptPubKey": "5120ed6e0af67e3f599deb2aaf75b3a62e4343e0a769094455243f940c83ceec5fc6",
+      "fundingTx": {
+        "txid": "4b2713c39550756f88529ff53b12db88f3244edb0ee76a2791dd8b93f5c348aa",
+        "wtxid": "b69273bac25d051add7f5a7849bca592167081b73d9f7b44e32aaa955308bd3e",
+        "vout": 0,
+        "amountSats": 100000,
+        "blockHash": "6b9759d78796b6fdbe99cbc9531a26586e2ba7eec021d4910e530fb637fc4587",
+        "vsize": 153,
+        "weight": 609,
+        "mempoolAccepted": true
+      },
+      "disproveSlashingTx": {
+        "txid": "615256be6d4f8c3aafc50f906d29f5367f71bfabf933c53e54e301c0f01f206a",
+        "wtxid": "487b2b0d8f1e0b1363046fec57bb76dbeed363bb5c62e4c3ba65955577a084d0",
+        "blockHash": "7e8e1f4848090f8439078711630c4d063018b55a553d5212b34acc4fcf1b5bce",
+        "blockHeight": 121,
+        "vsize": 288,
+        "weight": 1151,
+        "sizeBytes": 905,
+        "mempoolAccepted": true,
+        "mempoolFeeSats": 1500,
+        "miningMethod": "mempool_generatetoaddress",
+        "fraudKind": "utxoref_bitvm_gate_disprove_v2",
+        "leafId": "gate:937:00:1",
+        "leafKind": "gate-disprove-v2",
+        "leafHash": "7b5711854ae64790fd3146e8e4abfd3b2d89e1914ea20ec1e879406f6393f3e9",
+        "merkleDepth": 15,
+        "scriptBytes": 139,
+        "controlBlockBytes": 513,
+        "witnessItemCount": 6,
+        "witnessBytes": 812,
+        "payoutSats": "98500"
+      }
+    },
+    "path4_wireEquivocationSlashing": {
+      "outcome": "SLASHED_ON_L1_EQUIVOCATION",
+      "equivocatedWire": "whir_b03_lhs_0",
+      "committedBit": 1,
+      "conflictingBit": 0,
+      "spendableDisproveLeavesAfterEquivocation": 3,
+      "spendableLeafSample": [
+        "gate:96:01:0",
+        "input:whir_b03_lhs_0:0",
+        "equivocation:whir_b03_lhs_0"
+      ],
+      "traceRoot": "3db0b6ce9b69f0951c78a6e06a37480a69bf784a47203b127701ad434bb7a6f0",
+      "assertionTreeRoot": "9e12b25d3a5cd327d4df141e88d6c1984e0e94a3c9fe2750cd33d46deb812969",
+      "p2trScriptPubKey": "512083fee83be342f9460dae642051de69052dbd2be13a669270252809cf91ea5258",
+      "fundingTx": {
+        "txid": "a0acf2ebbefd474582d68fe2f415504e3b5efcc106f4992b9fa1e103b9c65367",
+        "wtxid": "2c29b532f3ce6617b5ee02f44933d8705cbcfdb574a8fe843420f3f13983f2a3",
+        "vout": 0,
+        "amountSats": 100000,
+        "blockHash": "054d1ce2c33b46c249c55868cfe8102074872f89822a8f625bcadeea707e3abd",
+        "vsize": 153,
+        "weight": 609,
+        "mempoolAccepted": true
+      },
+      "disproveSlashingTx": {
+        "txid": "f797083ae008afbf13d10565030fd827afb918f531d67f49219545a62bdad8d3",
+        "wtxid": "9f5b7b5cac9b008f509929e50ceb5a6ab683c0b9302fdb7f135c6c7ecfacad8b",
+        "blockHash": "2907cba62fb064aec66867b3882ed0ff835017c5a15af8634502e27b9ed99ec1",
+        "blockHeight": 123,
+        "vsize": 271,
+        "weight": 1083,
+        "sizeBytes": 837,
+        "mempoolAccepted": true,
+        "mempoolFeeSats": 1500,
+        "miningMethod": "mempool_generatetoaddress",
+        "fraudKind": "utxoref_bitvm_equivocation_disprove_v2",
+        "leafId": "equivocation:whir_b03_lhs_0",
+        "leafKind": "equivocation-disprove-v2",
+        "leafHash": "4b58a60ff78c8eb7f0e89447932f32379cb0018af8d4826853c1cddac6a0f8d9",
+        "merkleDepth": 15,
+        "scriptBytes": 104,
+        "controlBlockBytes": 513,
+        "witnessItemCount": 5,
+        "witnessBytes": 745,
+        "payoutSats": "98500"
+      }
+    }
+  },
+  "engineeringBudget": {
+    "schema": "utxoref-whir-bitvm3-l1-engineering-budget/v1",
+    "qualification": {
+      "fullWhirL1ScriptVerified": false,
+      "productionQualified": false,
+      "dlcOrAdaptorSignaturesUsed": false
+    },
+    "l1EnforcedToday": {
+      "description": "Live Bitcoin Core 31.1 Taproot assertion/disprove bridge (NUMS internal key, no key-path, no DLC adaptor signatures)",
+      "enforcedProperties": [
+        "Bond custody locked in deterministic NUMS Taproot script tree (zero key-path, zero DLC adaptor signatures)",
+        "BIP68 CSV challenge window (>= 6 blocks) enforced in Bitcoin consensus prior to operator timeout settlement",
+        "Circuit A: 12 WHIR V3 cross-proof bridges + pinned 6-VK digest + statement/payout digest binding slashable on L1",
+        "Circuit B: Exact 31-bit KoalaBear (p = 2^31 - 2^24 + 1 = 2130706433) WHIR fold step y === a + alpha*b (mod p) slashable on L1",
+        "Wire equivocation (dual preimage disclosure) directly slashable on L1 via OP_SHA256 hashlock Tapscript"
+      ],
+      "offchainQuorumGatedRemaining": [
+        "Full 6-proof Spartan-WHIR verification (~8.95M V3 R1CS constraints + Espresso release proof; ~8.1 MB total proof envelopes)",
+        "Pure-CPU shz-whir-verifier execution by guardian0, guardian1, and pqsb signers",
+        "1-of-N honest challenger liveness and fee-market inclusion during the 6-block challenge window"
+      ],
+      "measuredCircuits": {
+        "circuitA_whirLinkage": {
+          "gates": 687,
+          "wires": 1151,
+          "primaryInputs": 464,
+          "approxDisproveLeaves": 3916
+        },
+        "circuitB_koalaBearFold": {
+          "prime": 2130706433,
+          "gates": 6456,
+          "wires": 6611,
+          "primaryInputs": 155,
+          "approxDisproveLeaves": 32465
+        },
+        "combinedUnifiedBond": {
+          "gates": 7144,
+          "wires": 7763,
+          "primaryInputs": 619,
+          "totalTaprootLeaves": 36387,
+          "merkleDepth": 16,
+          "fundingTxVbytes": 153,
+          "timeoutSettlementTxVbytes": 238,
+          "inputDisproveTxVbytes": 254,
+          "gateDisproveTxVbytes": 288,
+          "equivocationDisproveTxVbytes": 271
+        }
+      },
+      "repoMeasuredPrimitives": {
+        "koalaBearFpMulAddGates": 6456,
+        "sha256Single32ByteBlockGates": 114097
+      }
+    },
+    "fullWhirL1VerifierBudget": {
+      "sixProofInventory": {
+        "v3Circuits": [
+          {
+            "name": "oracle_top",
+            "relationId": "tl/oracle-ed25519-top/v2",
+            "constraints": 1831809,
+            "envelopeBytes": 1448443,
+            "vkBytes": 248841077,
+            "valueDomainSize": 4194304
+          },
+          {
+            "name": "oracle_bot",
+            "relationId": "tl/oracle-ed25519-bot/v2",
+            "constraints": 1488209,
+            "envelopeBytes": 1447803,
+            "vkBytes": 219370517,
+            "valueDomainSize": 4194304
+          },
+          {
+            "name": "chain_freshness",
+            "relationId": "tl/chain-freshness/v2",
+            "constraints": 1545477,
+            "envelopeBytes": 1390892,
+            "vkBytes": 168568637,
+            "valueDomainSize": 4194304
+          },
+          {
+            "name": "clearing_inclusion",
+            "relationId": "tl/clearing-inclusion/v3",
+            "constraints": 2032420,
+            "envelopeBytes": 1393263,
+            "vkBytes": 222965357,
+            "valueDomainSize": 4194304
+          },
+          {
+            "name": "clearing_settlement",
+            "relationId": "tl/clearing-settlement/v3",
+            "constraints": 2047057,
+            "envelopeBytes": 1394072,
+            "vkBytes": 225841977,
+            "valueDomainSize": 4194304
+          }
+        ],
+        "totalV3R1csConstraints": 8944972,
+        "espressoProofEnvelopeBytes": 1025610,
+        "totalSixProofEnvelopeBytes": 8100083,
+        "totalFiveV3VkBytes": 1085587565,
+        "exceedsSingleBitcoinBlockWeight": true
+      },
+      "fieldArithmeticScale": {
+        "koalaBearPrime": 2130706433,
+        "fpMulAddBooleanGatesMeasured": 6456,
+        "fp4MulBooleanGatesKaratsubaEst": 58104,
+        "fp4MulBooleanGatesSchoolbookEst": 103296
+      },
+      "perWhirProofBooleanGatesEst": {
+        "merkleCompressionsPerProof": 5000,
+        "sha256MerkleGates": 570485000,
+        "poseidon2MerkleGates": 4777440000,
+        "sumcheckFp4Ops": 352,
+        "sumcheckGates": 20452608,
+        "whirQueryFp4Ops": 9600,
+        "whirQueryGates": 557798400,
+        "totalPerProofSha256Gates": 1148736008,
+        "totalPerProofPoseidon2Gates": 5355691008
+      },
+      "sixProofTotalBooleanGatesEst": {
+        "sha256TranscriptTotalGates": 6892416048,
+        "poseidon2TranscriptTotalGates": 32134146048,
+        "scaleFactorVsCurrentCombinedBridge": 964783.9
+      },
+      "architectureTradeoffs": {
+        "flatGateDisproveTree": {
+          "feasible": false,
+          "reason": "~6.89B Boolean gates (~27.6B Taproot leaves) exceeds practical tree construction and pre-signing limits by ~5 orders of magnitude."
+        },
+        "bitvm2TapscriptChunking": {
+          "feasibleWithHeavyEngineering": true,
+          "estimatedScriptChunksPerProof": "1,000 - 4,000 Tapscript chunks (each <= 4 MB / <= 1,000 stack items, intermediate state linked via Winternitz/BLAKE3 commitments)",
+          "challenge": "Raw 6-proof WHIR envelopes total ~8.1 MB (> 1 full Bitcoin 4 MWU block), requiring multi-tx assertion publication or recursive aggregation before L1 submission."
+        },
+        "groth16WrapperBitvm3": {
+          "feasibleTodayInResearch": true,
+          "proofBytesOnL1": "192 - 256 bytes (single BN254 Groth16 proof wrapping all 6 WHIR proofs + 12 cross-proof bridges)",
+          "bitvm3GarbledCircuitScale": "~50 - 150 MB off-chain garbled circuit; < 1 KB on-chain disprove witness",
+          "postQuantumTradeoff": "CRITICAL: Wrapping post-quantum WHIR inside classical BN254 Groth16 forfeits post-quantum soundness at the L1 bridge layer. Preserving end-to-end PQ L1 enforcement requires either PQ chunked BitVM2/BitVM3 over hash-based recursion or future Bitcoin Script upgrades (OP_CAT + 64-bit arithmetic)."
+        }
+      }
+    }
+  },
+  "elapsedSecs": 68.98
+}
