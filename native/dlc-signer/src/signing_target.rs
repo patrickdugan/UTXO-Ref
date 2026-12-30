@@ -39,6 +39,7 @@ const MAX_CETS: usize = 4096;
 const MIN_ANNOUNCEMENTS: usize = 3;
 const MAX_ANNOUNCEMENTS: usize = 16;
 const MAX_TX_BYTES: usize = 100_000;
+const MAX_MONEY_SATS: u64 = 2_100_000_000_000_000;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SigningTarget {
@@ -265,7 +266,9 @@ pub fn dlc_funding_output(party: &[[u8; 32]; 2], refund_csv_blocks: u64) -> Resu
     let cet_leaf_hash = tap_leaf_hash(&cet_script);
     let refund_leaf_hash = tap_leaf_hash(&refund_script);
     let root = tap_branch_hash(&cet_leaf_hash, &refund_leaf_hash);
-    let tweak = reduce(tagged_hash("TapTweak", &[&internal, &root]));
+    let tweak_bytes = tagged_hash("TapTweak", &[&internal, &root]);
+    let tweak = Option::<Scalar>::from(Scalar::from_repr(FieldBytes::from(tweak_bytes)))
+        .ok_or_else(|| "TapTweak scalar is outside the secp256k1 order".to_owned())?;
     let (output_x, _) = coordinates(lift_x(&internal)? + ProjectivePoint::GENERATOR * tweak)?;
     let mut script_pubkey = [0u8; 34];
     script_pubkey[0] = 0x51;
@@ -364,12 +367,21 @@ fn parse_unsigned_transaction(raw_hex: &str) -> Result<UnsignedTransaction> {
     let mut outputs = Vec::with_capacity(output_count);
     for _ in 0..output_count {
         let value = reader.u64()?;
+        if value > MAX_MONEY_SATS {
+            return Err("CET output value exceeds MAX_MONEY".to_owned());
+        }
         let length = reader.compact()?;
+        if length < 2 {
+            return Err("CET output scriptPubKey is too short".to_owned());
+        }
         outputs.push((value, reader.take(length)?.to_vec()));
     }
     let locktime = reader.u32()?;
     if reader.offset != raw.len() {
         return Err("CET transaction has trailing bytes".to_owned());
+    }
+    if locktime != 0 && input_sequence == 0xffff_ffff {
+        return Err("CET locktime is disabled by final input sequence".to_owned());
     }
     let mut txid = sha256(&sha256(&raw));
     txid.reverse();
@@ -546,9 +558,19 @@ pub fn derive_signing_target(signing_context: &Value) -> Result<SigningTarget> {
     {
         return Err("funding leaf hashes do not match the two-party output".to_owned());
     }
-    let funding_value_sats: u64 = string(funding, "valueSats")?
+    let funding_value_str = string(funding, "valueSats")?;
+    if funding_value_str.is_empty()
+        || !funding_value_str.bytes().all(|byte| byte.is_ascii_digit())
+        || funding_value_str.starts_with('0')
+    {
+        return Err("funding.valueSats must be a canonical positive decimal string".to_owned());
+    }
+    let funding_value_sats: u64 = funding_value_str
         .parse()
-        .map_err(|_| "funding.valueSats must be a decimal string".to_owned())?;
+        .map_err(|_| "funding.valueSats must be a canonical positive decimal string".to_owned())?;
+    if funding_value_sats == 0 || funding_value_sats > MAX_MONEY_SATS {
+        return Err("funding.valueSats must be in 1..=MAX_MONEY".to_owned());
+    }
     let funding_txid = hex32(string(funding, "txid")?, "funding.txid")?;
     let funding_vout = small_u64(funding, "vout")?;
     let funding_vout = u32::try_from(funding_vout).map_err(|_| "funding.vout is out of range".to_owned())?;
@@ -557,20 +579,37 @@ pub fn derive_signing_target(signing_context: &Value) -> Result<SigningTarget> {
     funding_outpoint[..32].reverse();
     funding_outpoint[32..].copy_from_slice(&funding_vout.to_le_bytes());
 
-    // The named CET must be in the committed set and spend the funding outpoint.
-    let cet = cets
+    // The named CET must appear uniquely in the committed set and spend the funding outpoint.
+    let cet_objects = cets
         .iter()
         .map(|value| object(value, "CET"))
-        .collect::<Result<Vec<_>>>()?
+        .collect::<Result<Vec<_>>>()?;
+    let matching_cets: Vec<_> = cet_objects
         .into_iter()
-        .find(|cet| cet.get("txid").and_then(Value::as_str) == Some(cet_txid))
-        .ok_or_else(|| "signing context CET is absent from the committed CET set".to_owned())?;
+        .filter(|cet| cet.get("txid").and_then(Value::as_str) == Some(cet_txid))
+        .collect();
+    if matching_cets.is_empty() {
+        return Err("signing context CET is absent from the committed CET set".to_owned());
+    }
+    if matching_cets.len() > 1 {
+        return Err("signing context CET txid is duplicated in the committed CET set".to_owned());
+    }
+    let cet = matching_cets[0];
     let transaction = parse_unsigned_transaction(string(cet, "rawTxHex")?)?;
     if transaction.txid != cet_txid {
         return Err("CET rawTxHex does not hash to the named txid".to_owned());
     }
     if transaction.input_outpoint != funding_outpoint {
         return Err("CET does not spend the committed funding outpoint".to_owned());
+    }
+    let mut total_output_sats: u64 = 0;
+    for (value, _) in &transaction.outputs {
+        total_output_sats = total_output_sats
+            .checked_add(*value)
+            .ok_or_else(|| "CET output sum overflowed u64".to_owned())?;
+    }
+    if total_output_sats > funding_value_sats {
+        return Err("CET spends more than the committed funding value".to_owned());
     }
     let sighash = script_path_sighash(
         &transaction,
@@ -769,5 +808,42 @@ mod tests {
             Value::String("c6047f9441ed7d6d3045406e95c07cd85c778e4b8cef3ca7abac09b95c709ee5".to_owned()),
         );
         assert!(verify_signing_target(&request, &outsider).is_err());
+    }
+
+    #[test]
+    fn rejects_noncanonical_funding_value_overspend_and_duplicate_cet_txids() {
+        // Non-canonical funding.valueSats (leading '+' or '0' or > MAX_MONEY)
+        for bad_value in ["+100000", "0100000", "0", "2100000000000001"] {
+            let (mut context, _) = valid_case();
+            context["transactionSet"]["funding"]["valueSats"] = Value::String(bad_value.to_owned());
+            let new_funding_digest = digest_hex(&context["transactionSet"]["funding"]).unwrap();
+            context["transactionSet"]["fundingTemplateDigest"] = Value::String(new_funding_digest);
+            let err = derive_signing_target(&context).unwrap_err();
+            assert!(err.contains("funding.valueSats"), "{bad_value}: {err}");
+        }
+
+        // CET spending more than committed funding value (99330 > 50000)
+        let (mut overspend, _) = valid_case();
+        overspend["transactionSet"]["funding"]["valueSats"] = Value::String("50000".to_owned());
+        let new_digest = digest_hex(&overspend["transactionSet"]["funding"]).unwrap();
+        overspend["transactionSet"]["fundingTemplateDigest"] = Value::String(new_digest);
+        let err = derive_signing_target(&overspend).unwrap_err();
+        assert!(err.contains("spends more than the committed funding value"), "{err}");
+
+        // Duplicate CET txid entries in transactionSet.cets
+        let (mut dup, _) = valid_case();
+        let target_txid = dup["cetTxid"].as_str().unwrap().to_owned();
+        let matching = dup["transactionSet"]["cets"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|c| c["txid"].as_str() == Some(target_txid.as_str()))
+            .unwrap()
+            .clone();
+        dup["transactionSet"]["cets"].as_array_mut().unwrap().push(matching);
+        let new_cet_digest = digest_hex(&dup["transactionSet"]["cets"]).unwrap();
+        dup["transactionSet"]["cetSetDigest"] = Value::String(new_cet_digest);
+        let err_dup = derive_signing_target(&dup).unwrap_err();
+        assert!(err_dup.contains("duplicated"), "{err_dup}");
     }
 }

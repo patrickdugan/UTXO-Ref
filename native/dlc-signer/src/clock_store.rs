@@ -134,6 +134,21 @@ impl Drop for ClockStoreLock {
 
 fn acquire_clock_store_lock(observation_directory: &Path) -> Result<ClockStoreLock> {
     let lock_path = observation_directory.join(CLOCK_STORE_LOCK_FILE);
+    match fs::symlink_metadata(&lock_path) {
+        Ok(metadata) => {
+            if !metadata.is_file() || metadata.file_type().is_symlink() || metadata.len() > 128 {
+                return Err(
+                    "signer clock-store lock must be a bounded regular non-symlink file".to_owned(),
+                );
+            }
+        }
+        Err(error) if error.kind() == io::ErrorKind::NotFound => {}
+        Err(error) => {
+            return Err(format!(
+                "could not inspect signer clock-store lock: {error}"
+            ));
+        }
+    }
     let mut file = OpenOptions::new()
         .read(true)
         .write(true)

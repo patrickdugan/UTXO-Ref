@@ -2,18 +2,35 @@ const http = require('http');
 const https = require('https');
 const { URL } = require('url');
 
+const DEFAULT_RPC_TIMEOUT_MS = 30000;
+const DEFAULT_MAX_RPC_RESPONSE_BYTES = 4 * 1024 * 1024;
+
 function createNodeRpcClient({
   rpcUrl,
   rpcUser,
   rpcPass,
   wallet = null,
-  requestIdPrefix = 'civkit-control'
+  requestIdPrefix = 'civkit-control',
+  timeoutMs = DEFAULT_RPC_TIMEOUT_MS,
+  maxResponseBytes = DEFAULT_MAX_RPC_RESPONSE_BYTES
 }) {
   if (typeof rpcUrl !== 'string' || rpcUrl.length === 0) {
     throw new Error('rpcUrl is required');
   }
+  if (typeof rpcUser !== 'string' || typeof rpcPass !== 'string') {
+    throw new Error('rpcUser and rpcPass must be strings');
+  }
+  if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 100 || timeoutMs > 300000) {
+    throw new Error('timeoutMs must be an integer between 100 and 300000');
+  }
+  if (!Number.isSafeInteger(maxResponseBytes) || maxResponseBytes < 1024 || maxResponseBytes > 64 * 1024 * 1024) {
+    throw new Error('maxResponseBytes must be an integer between 1024 and 67108864');
+  }
 
   const endpoint = new URL(rpcUrl);
+  if (endpoint.protocol !== 'http:' && endpoint.protocol !== 'https:') {
+    throw new Error(`Unsupported RPC URL protocol: ${endpoint.protocol}`);
+  }
   const transport = endpoint.protocol === 'https:' ? https : http;
 
   return async function rpc(method, params = [], walletOverride = wallet) {
@@ -32,6 +49,7 @@ function createNodeRpcClient({
       port: endpoint.port || (endpoint.protocol === 'https:' ? 443 : 80),
       path: targetPath,
       method: 'POST',
+      timeout: timeoutMs,
       headers: {
         'Content-Type': 'application/json',
         'Content-Length': Buffer.byteLength(payload),
@@ -40,28 +58,61 @@ function createNodeRpcClient({
     };
 
     return new Promise((resolve, reject) => {
+      let settled = false;
+      const fail = (error) => {
+        if (!settled) {
+          settled = true;
+          reject(error);
+        }
+      };
+      const succeed = (value) => {
+        if (!settled) {
+          settled = true;
+          resolve(value);
+        }
+      };
+
       const req = transport.request(options, (res) => {
         const chunks = [];
-        res.on('data', (chunk) => chunks.push(chunk));
+        let totalBytes = 0;
+        res.on('data', (chunk) => {
+          totalBytes += chunk.length;
+          if (totalBytes > maxResponseBytes) {
+            req.destroy();
+            fail(new Error(`RPC ${method} response exceeded ${maxResponseBytes} bytes`));
+            return;
+          }
+          chunks.push(chunk);
+        });
         res.on('end', () => {
+          if (settled) {
+            return;
+          }
           let parsed;
           try {
             parsed = JSON.parse(Buffer.concat(chunks).toString('utf8'));
           } catch (error) {
-            reject(new Error(`Invalid RPC response for ${method}`));
+            fail(new Error(`Invalid RPC response for ${method}`));
             return;
           }
 
-          if (parsed.error) {
-            reject(new Error(`RPC ${method} failed: ${parsed.error.message}`));
+          if (parsed && parsed.error) {
+            fail(new Error(`RPC ${method} failed: ${parsed.error.message}`));
+            return;
+          }
+          if (res.statusCode < 200 || res.statusCode >= 300) {
+            fail(new Error(`RPC ${method} failed with HTTP status ${res.statusCode}`));
             return;
           }
 
-          resolve(parsed.result);
+          succeed(parsed.result);
         });
       });
 
-      req.on('error', reject);
+      req.on('timeout', () => {
+        req.destroy(new Error(`RPC ${method} timed out after ${timeoutMs}ms`));
+      });
+      req.on('error', fail);
       req.write(payload);
       req.end();
     });

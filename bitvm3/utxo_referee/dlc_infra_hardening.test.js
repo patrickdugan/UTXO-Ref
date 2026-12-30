@@ -3775,6 +3775,42 @@ test('signing needs at least three announced oracles, as validateOracleSet does'
   }), /3\.\.16 member threshold set/);
 });
 
+test('authorizeDlcAdaptorSign rejects authorization wrappers with unexpected extra fields', () => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'utxoref-auth-extra-fields-'));
+  try {
+    const provider = createDlcCryptoProvider({
+      network: 'bitcoin-testnet4',
+      mode: 'experimental-js',
+      allowExperimental: true,
+      authorizationStore: new DlcSigningAuthorizationStore(directory)
+    });
+    const { contract, signingContext } = signableContract('auth-wrapper-schema', 909n);
+    const signerPubkeyX = dlc.xOnlyPubkey(909n).toString('hex');
+    const authorization = createDlcAdaptorSignAuthorization({
+      privateKey: validatorKeys.privateKey,
+      contract,
+      authorizationId: 'cet:0:wrapper-check',
+      signerPubkeyX,
+      signingContext
+    });
+    expectThrow(() => authorizeDlcAdaptorSign(provider, {
+      contract,
+      signingContext,
+      authorization: { ...authorization, replayPad: 1 }
+    }), /unsupported property/);
+    expectThrow(() => authorizeDlcAdaptorSign(provider, {
+      contract,
+      signingContext,
+      authorization: {
+        ...authorization,
+        adaptorPoint: { ...authorization.adaptorPoint, extra: 'pad' }
+      }
+    }), /unsupported property/);
+  } finally {
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
+});
+
 if (failed > 0) {
   console.log(`\nFAIL: ${failed} failed, ${passed} passed\n`);
   process.exit(1);
