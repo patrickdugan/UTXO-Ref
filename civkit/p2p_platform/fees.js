@@ -23,11 +23,18 @@ function asOffer(offerLike) {
 }
 
 function feeFromBps(amountSats, bps) {
-  if (bps === 0) {
+  const amount = BigInt(amountSats);
+  if (amount < 0n) {
+    throw new Error('amountSats must be non-negative');
+  }
+  const normalizedBps = Number(bps);
+  if (!Number.isInteger(normalizedBps) || normalizedBps < 0 || normalizedBps > 10000) {
+    throw new Error('bps must be an integer between 0 and 10000');
+  }
+  if (normalizedBps === 0) {
     return 0n;
   }
-  const amount = BigInt(amountSats);
-  return (amount * BigInt(bps) + 9999n) / 10000n;
+  return (amount * BigInt(normalizedBps) + 9999n) / 10000n;
 }
 
 function quotePlatformFee(policyLike, offerLike) {

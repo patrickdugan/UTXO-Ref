@@ -30,6 +30,11 @@ const PROVIDER_OPERATIONS = new WeakMap();
 const PROVIDER_AUTHORIZATION_STORES = new WeakMap();
 const CONSUMED_AUTHORIZATIONS = new WeakMap();
 const ADAPTOR_SIGN_AUTHORIZATION_KIND = 'utxoref_dlc_adaptor_sign_authorization_v4';
+const ADAPTOR_SIGN_AUTHORIZATION_KEYS = Object.freeze([
+  'kind', 'authorizationId', 'stateRecordHash', 'signerPubkeyX', 'cetTxid',
+  'oracleAnnouncementsDigest', 'sighash', 'adaptorPoint',
+  'issuedAtUnixSeconds', 'expiresAtUnixSeconds', 'validatorKeyId', 'signature'
+]);
 const NATIVE_ADAPTOR_SIGN_REQUEST_KIND = 'utxoref_dlc_native_adaptor_sign_request_v2';
 const DEFAULT_AUTHORIZATION_TTL_SECONDS = 120;
 const MAX_AUTHORIZATION_TTL_SECONDS = 300;
@@ -158,7 +163,7 @@ function cetSetDigest(contract) {
 }
 
 function normalizeAdaptorPoint(point) {
-  point = snapshotPlainData(point, 'DLC adaptor point', true);
+  point = snapshotOwnDataArguments(point, ['x', 'y'], 'DLC adaptor point');
   if (!point || typeof point !== 'object') throw new Error('adaptorPoint is required');
   if (typeof point.x === 'bigint' && typeof point.y === 'bigint') {
     return Object.freeze({
@@ -288,7 +293,10 @@ function authorizeDlcAdaptorSign(provider, input = {}) {
     snapshotOwnDataArguments(input, ['contract', 'authorization', 'signingContext', 'now'],
       'DLC signer session arguments');
   let contract = rawContract;
-  const authorization = canonicalize(rawAuthorization, 'DLC signing authorization');
+  const authorizationSnapshot = snapshotOwnDataArguments(
+    rawAuthorization, ADAPTOR_SIGN_AUTHORIZATION_KEYS, 'DLC signing authorization'
+  );
+  const authorization = canonicalize(authorizationSnapshot, 'DLC signing authorization');
   requireDlcSigningProvider(provider);
   const authorizationStore = PROVIDER_AUTHORIZATION_STORES.get(provider);
   if (!authorizationStore) {

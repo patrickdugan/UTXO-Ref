@@ -3,7 +3,7 @@
 use std::{
     env,
     ffi::{OsString, c_void},
-    fs::{self, OpenOptions},
+    fs,
     io::{self, Read, Write},
     mem::size_of,
     ops::Deref,
@@ -11,11 +11,10 @@ use std::{
     path::{Path, PathBuf},
     process::{Command, Stdio},
     ptr,
-    time::{SystemTime, UNIX_EPOCH},
 };
 
 use base64::{Engine, engine::general_purpose::STANDARD as BASE64};
-use ed25519_dalek::{Signature, Signer, SigningKey, Verifier, VerifyingKey};
+use ed25519_dalek::{Signer, SigningKey};
 use k256::{
     AffinePoint, EncodedPoint, FieldBytes, ProjectivePoint, Scalar,
     elliptic_curve::{
@@ -31,7 +30,13 @@ use serde::Serialize;
 use serde_json::{Map, Value};
 use sha2::{Digest, Sha256};
 use utxoref_dlc_signer::{
-    canonical_json, clock_store::guard_signer_clock, signing_target::verify_signing_target,
+    authorization::{
+        ED25519_SPKI_PREFIX, consume_authorization, current_unix_seconds, decode_hex_32,
+        load_validator_policy, reject_consumed_authorization, sha256_hex,
+        verify_authorization_freshness, verify_process_envelope, verify_request,
+    },
+    canonical_json,
+    clock_store::guard_signer_clock,
 };
 use zeroize::{Zeroize, Zeroizing};
 
@@ -78,17 +83,9 @@ const PROCESS_EXTENSION_POINT_DISABLE_POLICY: i32 = 6;
 const PROCESS_SIGNATURE_POLICY: i32 = 8;
 const PROCESS_IMAGE_LOAD_POLICY: i32 = 10;
 
-const PROCESS_REQUEST_KIND: &str = "utxoref_dlc_native_signer_process_request_v2";
 const PROCESS_RESPONSE_KIND: &str = "utxoref_dlc_native_signer_process_response_v2";
 const MAX_EXECUTABLE_BYTES: u64 = 128 * 1024 * 1024;
-const SIGN_REQUEST_KIND: &str = "utxoref_dlc_native_adaptor_sign_request_v2";
-const AUTHORIZATION_KIND: &str = "utxoref_dlc_adaptor_sign_authorization_v4";
 const PRESIGNATURE_KIND: &str = "tradelayer_dlc_adaptor_presig_v1";
-const MAX_AUTHORIZATION_TTL_SECONDS: u64 = 300;
-const MAX_AUTHORIZATION_CLOCK_SKEW_SECONDS: u64 = 30;
-const ED25519_SPKI_PREFIX: [u8; 12] = [
-    0x30, 0x2a, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x03, 0x21, 0x00,
-];
 
 fn apply_process_mitigations() -> Result<()> {
     let policies = [
@@ -165,28 +162,8 @@ struct Presignature {
     ty: String,
 }
 
-struct NativeValidatorPolicy {
-    network: String,
-    validator_key_ids: Vec<String>,
-    signer_pubkeys: Vec<String>,
-}
-
-struct VerifiedRequest {
-    signer_pubkey: String,
-    message: [u8; 32],
-    adaptor_x: String,
-    adaptor_y: String,
-    authorization_digest: String,
-    issued_at: u64,
-    expires_at: u64,
-}
-
 fn sha256(bytes: &[u8]) -> [u8; 32] {
     Sha256::digest(bytes).into()
-}
-
-fn sha256_hex(bytes: &[u8]) -> String {
-    hex::encode(sha256(bytes))
 }
 
 fn verified_executable_digest(expected_digest: &str) -> Result<String> {
@@ -223,80 +200,6 @@ fn tagged_hash(tag: &str, parts: &[&[u8]]) -> [u8; 32] {
         digest.update(part);
     }
     digest.finalize().into()
-}
-
-fn object<'a>(value: &'a Value, name: &str) -> Result<&'a Map<String, Value>> {
-    value
-        .as_object()
-        .ok_or_else(|| format!("{name} must be an object"))
-}
-
-fn string<'a>(object: &'a Map<String, Value>, name: &str) -> Result<&'a str> {
-    object
-        .get(name)
-        .and_then(Value::as_str)
-        .ok_or_else(|| format!("{name} must be a string"))
-}
-
-fn safe_u64(object: &Map<String, Value>, name: &str) -> Result<u64> {
-    let value = object
-        .get(name)
-        .and_then(Value::as_u64)
-        .ok_or_else(|| format!("{name} must be a non-negative integer"))?;
-    if value > 9_007_199_254_740_991 {
-        return Err(format!("{name} exceeds the safe integer range"));
-    }
-    Ok(value)
-}
-
-fn authorization_window(
-    payload: &Map<String, Value>,
-    authorization: &Map<String, Value>,
-) -> Result<(u64, u64)> {
-    let issued_at = safe_u64(payload, "issuedAtUnixSeconds")?;
-    let expires_at = safe_u64(payload, "expiresAtUnixSeconds")?;
-    if issued_at != safe_u64(authorization, "issuedAtUnixSeconds")?
-        || expires_at != safe_u64(authorization, "expiresAtUnixSeconds")?
-    {
-        return Err("authorization lifetime differs from its signed payload".to_owned());
-    }
-    if expires_at <= issued_at || expires_at - issued_at > MAX_AUTHORIZATION_TTL_SECONDS {
-        return Err(format!(
-            "signing authorization lifetime must be 1..{MAX_AUTHORIZATION_TTL_SECONDS} seconds"
-        ));
-    }
-    Ok((issued_at, expires_at))
-}
-
-fn current_unix_seconds() -> Result<u64> {
-    Ok(SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map_err(|_| "system clock is before the UNIX epoch".to_owned())?
-        .as_secs())
-}
-
-fn verify_authorization_freshness(issued_at: u64, expires_at: u64, now: u64) -> Result<()> {
-    if issued_at > now.saturating_add(MAX_AUTHORIZATION_CLOCK_SKEW_SECONDS) {
-        return Err("signing authorization is not yet valid".to_owned());
-    }
-    if expires_at < now {
-        return Err("signing authorization has expired".to_owned());
-    }
-    Ok(())
-}
-
-fn decode_hex_32(value: &str, name: &str) -> Result<[u8; 32]> {
-    if value.len() != 64
-        || !value
-            .bytes()
-            .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
-    {
-        return Err(format!("{name} must be lowercase 32-byte hex"));
-    }
-    let decoded = hex::decode(value).map_err(|error| error.to_string())?;
-    decoded
-        .try_into()
-        .map_err(|_| format!("{name} must contain 32 bytes"))
 }
 
 fn scalar_from_bytes(bytes: &[u8; 32], name: &str) -> Result<Scalar> {
@@ -420,18 +323,6 @@ fn adaptor_sign(
         });
     }
     Err("failed to derive an even-y adaptor nonce".to_owned())
-}
-
-fn ed25519_public_from_spki(value: &str) -> Result<(VerifyingKey, String)> {
-    let decoded = BASE64.decode(value).map_err(|error| error.to_string())?;
-    if decoded.len() != 44 || decoded[..12] != ED25519_SPKI_PREFIX {
-        return Err("validator public key is not canonical Ed25519 SPKI".to_owned());
-    }
-    let key: [u8; 32] = decoded[12..]
-        .try_into()
-        .map_err(|_| "validator Ed25519 key is malformed".to_owned())?;
-    let verifying_key = VerifyingKey::from_bytes(&key).map_err(|error| error.to_string())?;
-    Ok((verifying_key, sha256_hex(&decoded)))
 }
 
 fn validate_access_verifier(path: &Path, expected_digest: &str) -> Result<()> {
@@ -720,268 +611,6 @@ fn unprotect_dpapi_secret(
     Ok(secret)
 }
 
-fn sorted_hex_array(
-    policy_object: &Map<String, Value>,
-    name: &str,
-    maximum: usize,
-) -> Result<Vec<String>> {
-    let values = policy_object
-        .get(name)
-        .and_then(Value::as_array)
-        .ok_or_else(|| format!("validator policy {name} must be an array"))?;
-    if values.is_empty() || values.len() > maximum {
-        return Err(format!(
-            "validator policy {name} must contain between 1 and {maximum} entries"
-        ));
-    }
-    let mut normalized = Vec::with_capacity(values.len());
-    for value in values {
-        let entry = value
-            .as_str()
-            .ok_or_else(|| format!("validator policy {name} entries must be strings"))?;
-        decode_hex_32(entry, &format!("validator policy {name} entry"))?;
-        normalized.push(entry.to_owned());
-    }
-    if normalized.windows(2).any(|pair| pair[0] >= pair[1]) {
-        return Err(format!(
-            "validator policy {name} entries must be sorted and unique"
-        ));
-    }
-    Ok(normalized)
-}
-
-fn load_validator_policy(path: &Path, expected_digest: &str) -> Result<NativeValidatorPolicy> {
-    decode_hex_32(expected_digest, "validator policy digest")?;
-    let metadata =
-        fs::symlink_metadata(path).map_err(|error| format!("validator policy: {error}"))?;
-    if !path.is_absolute()
-        || !metadata.is_file()
-        || metadata.file_type().is_symlink()
-        || metadata.len() > 65_536
-    {
-        return Err(
-            "validator policy must be a bounded absolute regular non-symlink file".to_owned(),
-        );
-    }
-    let bytes = fs::read(path).map_err(|error| format!("validator policy: {error}"))?;
-    if sha256_hex(&bytes) != expected_digest {
-        return Err("validator policy digest differs from the audited launch argument".to_owned());
-    }
-    let policy: Value = serde_json::from_slice(&bytes).map_err(|error| error.to_string())?;
-    if canonical_json(&policy)?.as_bytes() != bytes {
-        return Err("validator policy is not canonical JSON".to_owned());
-    }
-    let policy_object = object(&policy, "validator policy")?;
-    if policy_object.len() != 4
-        || string(policy_object, "kind")? != "utxoref_dlc_native_validator_policy_v1"
-    {
-        return Err("validator policy schema is invalid".to_owned());
-    }
-    let network = string(policy_object, "network")?.to_owned();
-    if network != "bitcoin-testnet4" {
-        return Err("native signer policy permits only bitcoin-testnet4".to_owned());
-    }
-    Ok(NativeValidatorPolicy {
-        network,
-        validator_key_ids: sorted_hex_array(policy_object, "validatorKeyIds", 16)?,
-        signer_pubkeys: sorted_hex_array(policy_object, "signerPubkeyXs", 64)?,
-    })
-}
-
-fn verify_request(request: &Value, policy: &NativeValidatorPolicy) -> Result<VerifiedRequest> {
-    let request_object = object(request, "request")?;
-    if string(request_object, "kind")? != SIGN_REQUEST_KIND {
-        return Err("wrong native adaptor signing request kind".to_owned());
-    }
-    if request_object.contains_key("secret") || request_object.contains_key("keyHandle") {
-        return Err("host-supplied secrets and key handles are forbidden".to_owned());
-    }
-    let authorization = request_object
-        .get("authorization")
-        .ok_or_else(|| "authorization is required".to_owned())?;
-    let authorization_object = object(authorization, "authorization")?;
-    if string(authorization_object, "kind")? != AUTHORIZATION_KIND {
-        return Err("wrong adaptor signing authorization kind".to_owned());
-    }
-    let payload_bytes = BASE64
-        .decode(string(request_object, "authorizationPayload")?)
-        .map_err(|error| error.to_string())?;
-    let payload: Value =
-        serde_json::from_slice(&payload_bytes).map_err(|error| error.to_string())?;
-    if canonical_json(&payload)?.as_bytes() != payload_bytes {
-        return Err("authorization payload is not canonical JSON".to_owned());
-    }
-    let payload_object = object(&payload, "authorization payload")?;
-    if string(payload_object, "kind")? != AUTHORIZATION_KIND {
-        return Err("wrong signed authorization kind".to_owned());
-    }
-    if string(payload_object, "network")? != policy.network {
-        return Err(
-            "authorization network is not permitted by the audited signer policy".to_owned(),
-        );
-    }
-    if policy
-        .signer_pubkeys
-        .binary_search(&string(payload_object, "signerPubkeyX")?.to_owned())
-        .is_err()
-    {
-        return Err("signer public key is not pinned by the audited signer policy".to_owned());
-    }
-    for name in [
-        "contractId",
-        "contractDigest",
-        "stateRecordHash",
-        "transcriptHash",
-        "cetSetDigest",
-        "network",
-        "stage",
-        "signerPubkeyX",
-        "cetTxid",
-        "fundingTemplateDigest",
-        "oracleAnnouncementsDigest",
-        "oracleEventId",
-        "sighash",
-    ] {
-        if string(payload_object, name)? != string(request_object, name)? {
-            return Err(format!("signed {name} differs from native request"));
-        }
-    }
-    if safe_u64(payload_object, "revision")? != safe_u64(request_object, "revision")? {
-        return Err("signed revision differs from native request".to_owned());
-    }
-    if string(payload_object, "authorizationId")?
-        != string(authorization_object, "authorizationId")?
-        || string(payload_object, "stateRecordHash")?
-            != string(authorization_object, "stateRecordHash")?
-        || string(payload_object, "signerPubkeyX")?
-            != string(authorization_object, "signerPubkeyX")?
-        || string(payload_object, "sighash")? != string(authorization_object, "sighash")?
-    {
-        return Err("authorization object differs from its signed payload".to_owned());
-    }
-    let payload_point = object(
-        payload_object
-            .get("adaptorPoint")
-            .ok_or_else(|| "signed adaptorPoint is required".to_owned())?,
-        "signed adaptorPoint",
-    )?;
-    let request_point = object(
-        request_object
-            .get("adaptorPoint")
-            .ok_or_else(|| "request adaptorPoint is required".to_owned())?,
-        "request adaptorPoint",
-    )?;
-    let authorization_point = object(
-        authorization_object
-            .get("adaptorPoint")
-            .ok_or_else(|| "authorization adaptorPoint is required".to_owned())?,
-        "authorization adaptorPoint",
-    )?;
-    if string(payload_object, "cetTxid")? != string(authorization_object, "cetTxid")?
-        || string(payload_object, "oracleAnnouncementsDigest")?
-            != string(authorization_object, "oracleAnnouncementsDigest")?
-    {
-        return Err("authorization object differs from its signed payload".to_owned());
-    }
-    for coordinate in ["x", "y"] {
-        let expected = string(payload_point, coordinate)?;
-        if expected != string(request_point, coordinate)?
-            || expected != string(authorization_point, coordinate)?
-        {
-            return Err(format!(
-                "adaptor point {coordinate} differs from signed authorization"
-            ));
-        }
-    }
-    let (validator, validator_key_id) =
-        ed25519_public_from_spki(string(request_object, "validatorPublicKeySpki")?)?;
-    if policy
-        .validator_key_ids
-        .binary_search(&validator_key_id)
-        .is_err()
-    {
-        return Err("validator identity is not pinned by the audited signer policy".to_owned());
-    }
-    if string(authorization_object, "validatorKeyId")? != validator_key_id {
-        return Err("authorization validator key ID differs from its public key".to_owned());
-    }
-    let signature_bytes = BASE64
-        .decode(string(authorization_object, "signature")?)
-        .map_err(|error| error.to_string())?;
-    let signature = Signature::from_slice(&signature_bytes).map_err(|error| error.to_string())?;
-    validator
-        .verify(&payload_bytes, &signature)
-        .map_err(|_| "validator authorization signature is invalid".to_owned())?;
-    let (issued_at, expires_at) = authorization_window(payload_object, authorization_object)?;
-    verify_authorization_freshness(issued_at, expires_at, current_unix_seconds()?)?;
-    let authorization_digest = sha256_hex(canonical_json(authorization)?.as_bytes());
-    if authorization_digest != string(request_object, "authorizationDigest")? {
-        return Err("authorization digest mismatch".to_owned());
-    }
-    if string(payload_object, "stage")? != "COUNTERPARTY_SIGNATURES_VERIFIED" {
-        return Err("authorization stage is not signable".to_owned());
-    }
-    // MAIN-3: never sign a bare sighash. Re-derive the CET's script-path
-    // sighash and the oracle adaptor point from the signing context, and sign
-    // only if the validator-signed payload names exactly that target.
-    let target = verify_signing_target(request_object, payload_object)?;
-    Ok(VerifiedRequest {
-        signer_pubkey: string(request_object, "signerPubkeyX")?.to_owned(),
-        message: target.sighash,
-        adaptor_x: hex::encode(target.adaptor_x),
-        adaptor_y: hex::encode(target.adaptor_y),
-        authorization_digest,
-        issued_at,
-        expires_at,
-    })
-}
-
-fn reject_consumed_authorization(key_directory: &Path, authorization_digest: &str) -> Result<()> {
-    decode_hex_32(authorization_digest, "authorization digest")?;
-    let marker_path = key_directory
-        .join("consumed-authorizations")
-        .join(format!("{authorization_digest}.used"));
-    match fs::symlink_metadata(&marker_path) {
-        Ok(_) => Err("signer authorization was already durably consumed".to_owned()),
-        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(()),
-        Err(error) => Err(format!("could not inspect signer replay store: {error}")),
-    }
-}
-
-fn consume_authorization(key_directory: &Path, authorization_digest: &str) -> Result<()> {
-    decode_hex_32(authorization_digest, "authorization digest")?;
-    let consumed_directory = key_directory.join("consumed-authorizations");
-    match fs::create_dir(&consumed_directory) {
-        Ok(()) => {}
-        Err(error) if error.kind() == io::ErrorKind::AlreadyExists => {}
-        Err(error) => return Err(format!("could not create signer replay store: {error}")),
-    }
-    let metadata = fs::symlink_metadata(&consumed_directory)
-        .map_err(|error| format!("could not inspect signer replay store: {error}"))?;
-    if !metadata.is_dir() || metadata.file_type().is_symlink() {
-        return Err("signer replay store must be a regular non-symlink directory".to_owned());
-    }
-    let marker_path = consumed_directory.join(format!("{authorization_digest}.used"));
-    let mut marker = OpenOptions::new()
-        .write(true)
-        .create_new(true)
-        .open(&marker_path)
-        .map_err(|error| {
-            if error.kind() == io::ErrorKind::AlreadyExists {
-                "signer authorization was already durably consumed".to_owned()
-            } else {
-                format!("could not consume signer authorization: {error}")
-            }
-        })?;
-    marker
-        .write_all(format!("{authorization_digest}\n").as_bytes())
-        .map_err(|error| format!("could not persist signer authorization: {error}"))?;
-    marker
-        .sync_all()
-        .map_err(|error| format!("could not fsync signer authorization: {error}"))?;
-    Ok(())
-}
-
 fn runtime_identity(
     key_directory: &Path,
     access_verifier_path: &Path,
@@ -1082,26 +711,14 @@ fn run() -> Result<()> {
     if input.len() > 65_536 {
         return Err("request exceeds 65536 bytes".to_owned());
     }
-    let envelope: Value = serde_json::from_slice(&input).map_err(|error| error.to_string())?;
-    let envelope_object = object(&envelope, "process envelope")?;
-    if string(envelope_object, "kind")? != PROCESS_REQUEST_KIND {
-        return Err("wrong process request kind".to_owned());
-    }
-    let challenge = string(envelope_object, "challenge")?;
-    decode_hex_32(challenge, "challenge")?;
-    let request = envelope_object
-        .get("request")
-        .ok_or_else(|| "request is required".to_owned())?;
-    let request_json = canonical_json(request)?;
-    let request_digest = sha256_hex(request_json.as_bytes());
-    if request_digest != string(envelope_object, "requestDigest")? {
-        return Err("process request digest mismatch".to_owned());
-    }
-    let verified = verify_request(request, &validator_policy)?;
+    let verified_envelope = verify_process_envelope(&input)?;
+    let challenge = verified_envelope.challenge;
+    let request_digest = verified_envelope.request_digest;
+    let verified = verify_request(&verified_envelope.request, &validator_policy)?;
     // MAIN-5: refuse an already-consumed authorization before writing a clock
-    // observation. The create-new marker in consume_authorization stays the
+    // observation. The create-new markers in consume_authorization stay the
     // authoritative check; the clock store compacts itself after each write.
-    reject_consumed_authorization(&key_directory, &verified.authorization_digest)?;
+    reject_consumed_authorization(&key_directory, &verified)?;
     let (runtime_key, identity_key_id) =
         runtime_identity(&key_directory, access_verifier_path, &arguments[6])?;
     let guarded_now = guard_signer_clock(
@@ -1111,7 +728,7 @@ fn run() -> Result<()> {
         current_unix_seconds,
     )?;
     verify_authorization_freshness(verified.issued_at, verified.expires_at, guarded_now)?;
-    consume_authorization(&key_directory, &verified.authorization_digest)?;
+    consume_authorization(&key_directory, &verified)?;
     let key_path = key_directory.join(format!("{}.key.dpapi", verified.signer_pubkey));
     let secret_bytes = unprotect_dpapi_secret(
         &key_path,

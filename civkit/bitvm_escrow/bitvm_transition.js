@@ -4,6 +4,7 @@ const { buildEscrowSettlement } = require('./projector');
 
 const VALID_ESCROW_ROUTES = new Set(['release', 'refund', 'split', 'timeout']);
 const U64_BITS = 64;
+const MAX_U64 = (1n << 64n) - 1n;
 
 function toBigInt(value, fieldName) {
   try {
@@ -46,6 +47,10 @@ function countSignerSet(signerSet) {
 
 function bigintToBits(value, width = U64_BITS) {
   const normalized = BigInt(value);
+  const upperBound = 1n << BigInt(width);
+  if (normalized < 0n || normalized >= upperBound) {
+    throw new Error(`BitVM witness value ${normalized} is out of ${width}-bit unsigned range`);
+  }
   const bits = [];
   for (let i = 0; i < width; i++) {
     bits.push(((normalized >> BigInt(i)) & 1n) === 1n ? 1 : 0);
@@ -160,6 +165,23 @@ function verifyEscrowBitvmTransition(stateLike, options = {}) {
   const currentBlock = toBigInt(stateLike.currentBlock ?? 0n, 'currentBlock');
   const signerSet = normalizeSignerSet(stateLike.signerSet);
   const splitRequiresNotary = options.splitRequiresNotary ?? stateLike.splitRequiresNotary ?? false;
+
+  for (const [fieldName, fieldValue] of [
+    ['escrowAmountSats', escrowAmountSats],
+    ['fixedFeesSumSats', fixedFeesSumSats],
+    ['sellerAmountSats', sellerAmountSats],
+    ['buyerAmountSats', buyerAmountSats],
+    ['resolverFeeSats', resolverFeeSats],
+    ['expiryBlock', expiryBlock],
+    ['currentBlock', currentBlock]
+  ]) {
+    if (fieldValue < 0n || fieldValue > MAX_U64) {
+      return {
+        ok: false,
+        reason: `${fieldName} must be an unsigned 64-bit integer: ${fieldValue}`
+      };
+    }
+  }
 
   if (fixedFeesSumSats > escrowAmountSats) {
     return {
@@ -283,26 +305,37 @@ class EscrowBitvmTransitionCircuit {
       c.and(sellerSigned, notarySigned)
     );
 
+    const feesWithinEscrow = c.inv(c.ltN(escrowAmountSats, fixedFeesSumSats));
     const escrowMinusFixed = c.subN(escrowAmountSats, fixedFeesSumSats);
     const releaseValid = c.and(
-      c.eqN(sellerAmountSats, escrowMinusFixed),
-      c.and(c.eqN(buyerAmountSats, zeroBits), c.eqN(resolverFeeSats, zeroBits))
+      feesWithinEscrow,
+      c.and(
+        c.eqN(sellerAmountSats, escrowMinusFixed),
+        c.and(c.eqN(buyerAmountSats, zeroBits), c.eqN(resolverFeeSats, zeroBits))
+      )
     );
     const refundValid = c.and(
-      c.eqN(buyerAmountSats, escrowMinusFixed),
-      c.and(c.eqN(sellerAmountSats, zeroBits), c.eqN(resolverFeeSats, zeroBits))
+      feesWithinEscrow,
+      c.and(
+        c.eqN(buyerAmountSats, escrowMinusFixed),
+        c.and(c.eqN(sellerAmountSats, zeroBits), c.eqN(resolverFeeSats, zeroBits))
+      )
     );
 
-    const splitSum = c.addN(
-      c.addN(sellerAmountSats, buyerAmountSats).sum,
-      c.addN(fixedFeesSumSats, resolverFeeSats).sum
-    ).sum;
-    const splitValid = c.eqN(splitSum, escrowAmountSats);
+    const partySum = c.addN(sellerAmountSats, buyerAmountSats);
+    const feeSum = c.addN(fixedFeesSumSats, resolverFeeSats);
+    const totalSum = c.addN(partySum.sum, feeSum.sum);
+    const splitNoOverflow = c.inv(c.or(c.or(partySum.carry, feeSum.carry), totalSum.carry));
+    const splitValid = c.and(
+      feesWithinEscrow,
+      c.and(splitNoOverflow, c.eqN(totalSum.sum, escrowAmountSats))
+    );
 
+    const hasExpiry = c.neqN(expiryBlock, zeroBits);
     const timeoutMature = c.inv(c.ltN(currentBlock, expiryBlock));
     const timeoutValid = c.and(
       refundValid,
-      c.and(timeoutMature, buyerSigned)
+      c.and(hasExpiry, c.and(timeoutMature, buyerSigned))
     );
 
     const nonTimeoutRoute = c.or(c.or(routeRelease, routeRefund), routeSplit);

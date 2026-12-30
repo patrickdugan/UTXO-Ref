@@ -379,7 +379,7 @@ function reduceManagedTradeEvents(events, { verifySignatures = true } = {}) {
   });
 
   const state = {
-    threadId: sortedEvents.length > 0 ? tagValue(sortedEvents[0], 'd') : null,
+    threadId: null,
     phase: 'empty',
     offer: null,
     assignment: null,
@@ -395,6 +395,10 @@ function reduceManagedTradeEvents(events, { verifySignatures = true } = {}) {
     if (verifySignatures && !verifyEvent(event)) {
       state.invalidEvents.push(event);
       return;
+    }
+
+    if (state.threadId == null) {
+      state.threadId = tagValue(event, 'd');
     }
 
     const parsed = {
